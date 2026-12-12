@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GWM Accessory Claim Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gwm-red: #E61F18;
+      --gwm-red-dark: #c41812;
+      --bg-page: #F8F9FA;
+      --bg-card: #FFFFFF;
+      --text-main: #1F2937;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; }
+    body { background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
+
+    /* Login Screen */
+    #loginView {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 20px;
+    }
+    .login-card {
+      background: var(--bg-card); width: 100%; max-width: 400px;
+      padding: 36px 32px; border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06); border: 1px solid var(--border);
+    }
+    .brand-bar { width: 48px; height: 4px; background: var(--gwm-red); border-radius: 2px; margin-bottom: 16px; }
+    .login-card h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+    .login-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+    .form-group input {
+      width: 100%; padding: 11px 14px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; outline: none; transition: 0.2s;
+    }
+    .form-group input:focus { border-color: var(--gwm-red); box-shadow: 0 0 0 3px rgba(230,31,24,0.1); }
+    .btn-primary {
+      width: 100%; padding: 12px; background: var(--gwm-red); color: #fff;
+      border: none; border-radius: 10px; font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--gwm-red-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .error-msg { color: var(--gwm-red); font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; }
+
+    /* Dashboard View */
+    #dashboardView { display: none; }
+    header {
+      background: var(--bg-card); border-bottom: 1px solid var(--border);
+      padding: 16px 28px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-badge {
+      background: var(--gwm-red); color: #fff; font-weight: 700;
+      font-size: 13px; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.5px;
+    }
+    .header-title h2 { font-size: 17px; font-weight: 600; }
+    .header-title span { font-size: 12px; color: var(--text-muted); }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-outline {
+      padding: 8px 14px; background: #fff; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 13px; cursor: pointer; color: var(--text-main);
+    }
+    .btn-outline:hover { background: #F3F4F6; }
+
+    main { max-width: 1440px; margin: 0 auto; padding: 24px 28px; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px; margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--bg-card); padding: 18px 20px; border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 26px; font-weight: 700; color: var(--text-main); }
+    .kpi-card.accent { border-left: 4px solid var(--gwm-red); }
+
+    /* Filter Bar */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+      background: var(--bg-card); padding: 14px 16px; border-radius: 12px;
+      border: 1px solid var(--border); align-items: center;
+    }
+    .toolbar input, .toolbar select {
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; outline: none; background: #fff;
+    }
+    .toolbar input { flex: 1; min-width: 220px; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #F9FAFB; text-align: left; padding: 12px 14px;
+      font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th.sortable {
+      cursor: pointer; user-select: none; transition: background 0.15s, color 0.15s;
+    }
+    th.sortable:hover { background: #F3F4F6; color: var(--text-main); }
+    th.sortable.active { color: var(--gwm-red); }
+    .sort-icon { display: inline-block; margin-left: 4px; font-size: 11px; opacity: 0.45; }
+    th.sortable.active .sort-icon { opacity: 1; color: var(--gwm-red); }
+
+    td {
+      padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top;
+    }
+    tr:hover td { background: #FAFAFA; }
+
+    .ro-link {
+      color: var(--gwm-red); font-weight: 600; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .ro-link:hover { text-decoration: underline; }
+
+    .status-badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 500; white-space: nowrap;
+    }
+    .st-unconfirmed { background: #FEF3C7; color: #92400E; }
+    .st-dispatch { background: #DBEAFE; color: #1E40AF; }
+    .st-qc { background: #E0E7FF; color: #3730A3; }
+    .st-default { background: #F3F4F6; color: #374151; }
+
+    .attach-list { display: flex; flex-wrap: wrap; gap: 6px; max-width: 340px; }
+    .attach-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; background: #F3F4F6; border: 1px solid #E5E7EB;
+      border-radius: 6px; font-size: 12px; color: var(--text-main);
+      text-decoration: none; transition: 0.15s;
+    }
+    .attach-chip:hover { background: #FEE2E2; border-color: #FCA5A5; color: var(--gwm-red); }
+
+    .loading-box { text-align: center; padding: 48px; color: var(--text-muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView">
+    <div class="login-card">
+      <div class="brand-bar"></div>
+      <h1>Accessory Claim</h1>
+      <p>เข้าสู่ระบบด้วยบัญชีพาร์ทเนอร์เพื่อตรวจสอบสถานะเคลม</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="username" required autocomplete="username" placeholder="ระบุชื่อผู้ใช้งาน" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" required autocomplete="current-password" placeholder="ระบุรหัสผ่าน" />
+        </div>
+        <button type="submit" class="btn-primary" id="loginBtn">เข้าสู่ระบบ</button>
+        <div class="error-msg" id="loginError"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboardView">
+    <header>
+      <div class="header-left">
+        <span class="header-badge">GWM</span>
+        <div class="header-title">
+          <h2>Accessory Claim Dashboard</h2>
+          <span id="storeBadge">Store: -</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline" onclick="loadData()">🔄 รีเฟรช</button>
+        <button class="btn-outline" onclick="logout()">ออกจากระบบ</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="kpi-grid">
+        <div class="kpi-card accent">
+          <div class="kpi-label">รายการเคลมค้างทั้งหมด</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Unconfirmed</div>
+          <div class="kpi-value" id="kpiUnconfirmed">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">To be dispatched</div>
+          <div class="kpi-value" id="kpiDispatched">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Quality inspection / อื่นๆ</div>
+          <div class="kpi-value" id="kpiOther">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="ค้นหา Repair Order, VIN, หรือชื่อสาขา..." oninput="renderTable()" />
+        <select id="statusFilter" onchange="renderTable()">
+          <option value="">ทุกสถานะ (All Status)</option>
+        </select>
+        <select id="storeFilter" onchange="renderTable()" style="display:none;">
+          <option value="">ทุกสาขา (All Stores)</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="ro" onclick="handleSort('ro')">Repair Order (เปิด Job) <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-sort="status" onclick="handleSort('status')">Status <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-sort="store" onclick="handleSort('store')">Store Name <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-sort="vin" onclick="handleSort('vin')">VIN Code <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-sort="billingDate" onclick="handleSort('billingDate')">Billing Date <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-sort="deliveryDate" onclick="handleSort('deliveryDate')">Delivery Date <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-sort="attachments" onclick="handleSort('attachments')">Attachments (ไฟล์แนบ) <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-sort="note" onclick="handleSort('note')">Note <span class="sort-icon">⇅</span></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="8" class="loading-box">กำลังโหลดข้อมูล...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURATION
+    // ==========================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw4pyuXSo3gh85VfmSM5L4nWgnPNlSTvH08VbzfI5cGwIgU-JqxVIq5mfPUpxR2t-HC3w/exec";
+    const D365_JOB_BASE = "https://osgreatwall.crm5.dynamics.com/main.aspx?appid=50b58f06-2c4b-4c1b-974b-2c2629534dcb&pagetype=entityrecord&etn=mcs_serviceproxy&id=";
+    const D365_NOTE_BASE = "https://osgreatwall.crm5.dynamics.com/main.aspx?appid=50b58f06-2c4b-4c1b-974b-2c2629534dcb&pagetype=entityrecord&etn=annotation&id=";
+    const FILE_DOWNLOAD_FLOW_URL = "https://defaulte44e666ccaa74db8a603f27d017cf5.f8.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/20/workflows/f41bd52aa7494e0e8a95ac9a324a78d2/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=9puaWMBfdsCmb84iAKN655VndLu5bh4KxL782ZWFhpI";
+
+    let allRows = [];
+    // ค่าเริ่มต้น: เรียงตาม Billing Date จากใหม่ไปเก่า
+    let sortState = { key: "billingDate", dir: "desc" };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const token = sessionStorage.getItem("ac_token");
+      if (token) {
+        showDashboard();
+        loadData();
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("loginBtn");
+      const errEl = document.getElementById("loginError");
+      btn.disabled = true;
+      btn.textContent = "กำลังตรวจสอบสิทธิ์...";
+      errEl.textContent = "";
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "login",
+            username: document.getElementById("username").value.trim(),
+            password: document.getElementById("password").value.trim()
+          })
+        });
+        const result = await res.json();
+
+        if (result.status === "success") {
+          sessionStorage.setItem("ac_token", result.token);
+          sessionStorage.setItem("ac_store", result.storeName);
+          sessionStorage.setItem("ac_role", result.role);
+          showDashboard();
+          loadData();
+        } else {
+          errEl.textContent = result.message || "เข้าสู่ระบบไม่สำเร็จ";
+        }
+      } catch (err) {
+        errEl.textContent = "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "เข้าสู่ระบบ";
+      }
+    });
+
+    function showDashboard() {
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("dashboardView").style.display = "block";
+      const store = sessionStorage.getItem("ac_store") || "-";
+      const role = sessionStorage.getItem("ac_role") || "";
+      document.getElementById("storeBadge").textContent = `${role === "ADMIN" ? "HQ Admin" : "Partner"}: ${store}`;
+    }
+
+    async function logout() {
+      const token = sessionStorage.getItem("ac_token");
+      sessionStorage.clear();
+      if (token) {
+        fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "logout", token })
+        }).catch(() => {});
+      }
+      location.reload();
+    }
+
+    async function loadData() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = `<tr><td colspan="8" class="loading-box">กำลังดึงข้อมูลจากระบบ...</td></tr>`;
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "getData",
+            token: sessionStorage.getItem("ac_token")
+          })
+        });
+        const result = await res.json();
+
+        if (result.status === "unauthorized") {
+          alert(result.message);
+          logout();
+          return;
+        }
+        if (result.status !== "success") {
+          tbody.innerHTML = `<tr><td colspan="8" class="loading-box" style="color:#E61F18;">เกิดข้อผิดพลาด: ${result.message}</td></tr>`;
+          return;
+        }
+
+        allRows = result.data || [];
+        populateFilters();
+        updateSortIndicators();
+        renderTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="loading-box" style="color:#E61F18;">ไม่สามารถดึงข้อมูลได้ กรุณาลองใหม่</td></tr>`;
+      }
+    }
+
+    function getVal(row, key1, key2) {
+      return row[key1] !== undefined ? row[key1] : (row[key2] !== undefined ? row[key2] : "");
+    }
+
+    function populateFilters() {
+      const statuses = [...new Set(allRows.map(r => getVal(r, "Working hour[Repair_Status]", "Repair_Status")).filter(Boolean))].sort();
+      const statusSel = document.getElementById("statusFilter");
+      statusSel.innerHTML = `<option value="">ทุกสถานะ (All Status)</option>` + statuses.map(s => `<option value="${s}">${s}</option>`).join("");
+
+      const stores = [...new Set(allRows.map(r => getVal(r, "Working hour[Store_Name]", "Store_Name")).filter(Boolean))].sort();
+      const storeSel = document.getElementById("storeFilter");
+      if (stores.length > 1) {
+        storeSel.style.display = "inline-block";
+        storeSel.innerHTML = `<option value="">ทุกสาขา (All Stores)</option>` + stores.map(s => `<option value="${s}">${s}</option>`).join("");
+      } else {
+        storeSel.style.display = "none";
+      }
+    }
+
+    function handleSort(key) {
+      if (sortState.key === key) {
+        sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+      } else {
+        sortState.key = key;
+        sortState.dir = (key === "billingDate" || key === "deliveryDate" || key === "attachments") ? "desc" : "asc";
+      }
+      updateSortIndicators();
+      renderTable();
+    }
+
+    function updateSortIndicators() {
+      document.querySelectorAll("th.sortable").forEach(th => {
+        const icon = th.querySelector(".sort-icon");
+        if (th.dataset.sort === sortState.key) {
+          th.classList.add("active");
+          icon.textContent = sortState.dir === "asc" ? "▲" : "▼";
+        } else {
+          th.classList.remove("active");
+          icon.textContent = "⇅";
+        }
+      });
+    }
+
+    function getSortValue(row, key) {
+      switch (key) {
+        case "ro": return String(getVal(row, "Working hour[Repair_Order]", "Repair_Order")).toLowerCase();
+        case "status": return String(getVal(row, "Working hour[Repair_Status]", "Repair_Status")).toLowerCase();
+        case "store": return String(getVal(row, "Working hour[Store_Name]", "Store_Name")).toLowerCase();
+        case "vin": return String(getVal(row, "Working hour[VIN_Code]", "VIN_Code")).toLowerCase();
+        case "billingDate": {
+          const t = Date.parse(getVal(row, "Working hour[Billing_Date]", "Billing_Date"));
+          return isNaN(t) ? 0 : t;
+        }
+        case "deliveryDate": {
+          const t = Date.parse(getVal(row, "New car delivery_New[Date of Delivery]", "Date of Delivery"));
+          return isNaN(t) ? 0 : t;
+        }
+        case "attachments": {
+          const raw = String(getVal(row, "Working hour[Attachment_Files]", "Attachment_Files") || "").trim();
+          return raw ? raw.split(" | ").filter(Boolean).length : 0;
+        }
+        case "note": return String(getVal(row, "Working hour[Note_Text]", "Note_Text")).toLowerCase();
+        default: return "";
+      }
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return "-";
+      const d = new Date(isoStr);
+      if (isNaN(d)) return isoStr;
+      return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" });
+    }
+
+    function formatStatusBadge(status) {
+      const s = (status || "").toLowerCase();
+      let cls = "st-default";
+      if (s.includes("unconfirmed")) cls = "st-unconfirmed";
+      else if (s.includes("dispatched")) cls = "st-dispatch";
+      else if (s.includes("quality")) cls = "st-qc";
+      return `<span class="status-badge ${cls}">${status || "-"}</span>`;
+    }
+
+    function formatAttachments(raw) {
+      if (!raw) return `<span style="color:#9CA3AF;">-</span>`;
+      const items = String(raw).split(" | ").map(part => {
+        const [name, id] = part.split("::");
+        if (!name || !id) return "";
+        const cleanName = name.trim();
+        const cleanId = id.trim();
+        const isVideo = /\.(mp4|mov|avi|webm)$/i.test(cleanName);
+        const icon = isVideo ? "🎬" : "📷";
+        const url = FILE_DOWNLOAD_FLOW_URL
+          ? `${FILE_DOWNLOAD_FLOW_URL}&id=${encodeURIComponent(cleanId)}`
+          : `${D365_NOTE_BASE}${encodeURIComponent(cleanId)}`;
+        return `<a class="attach-chip" href="${url}" target="_blank" title="เปิดไฟล์ ${cleanName}">${icon} ${cleanName}</a>`;
+      }).filter(Boolean);
+
+      return items.length ? `<div class="attach-list">${items.join("")}</div>` : "-";
+    }
+
+    function formatNote(rawNote) {
+      if (!rawNote) return `<span style="color:#9CA3AF;">-</span>`;
+      const lines = String(rawNote).split(" | ").map(noteHtml => {
+        const htmlWithBreaks = noteHtml.replace(/<\/p>|<br\s*\/?>|<\/div>/gi, "\n");
+        const doc = new DOMParser().parseFromString(htmlWithBreaks, "text/html");
+        return (doc.body.textContent || "").split("\n").map(l => l.trim()).filter(Boolean).join("<br>");
+      }).filter(Boolean);
+      return lines.length ? lines.map(l => `• ${l}`).join("<br>") : "-";
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const stFilter = document.getElementById("statusFilter").value;
+      const storeFilter = document.getElementById("storeFilter").value;
+
+      const filtered = allRows.filter(row => {
+        const ro = String(getVal(row, "Working hour[Repair_Order]", "Repair_Order")).toLowerCase();
+        const vin = String(getVal(row, "Working hour[VIN_Code]", "VIN_Code")).toLowerCase();
+        const store = String(getVal(row, "Working hour[Store_Name]", "Store_Name"));
+        const status = String(getVal(row, "Working hour[Repair_Status]", "Repair_Status"));
+
+        if (stFilter && status !== stFilter) return false;
+        if (storeFilter && store !== storeFilter) return false;
+        if (q && !ro.includes(q) && !vin.includes(q) && !store.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const valA = getSortValue(a, sortState.key);
+        const valB = getSortValue(b, sortState.key);
+        let cmp = 0;
+        if (typeof valA === "number" && typeof valB === "number") {
+          cmp = valA - valB;
+        } else {
+          cmp = String(valA).localeCompare(String(valB), "th");
+        }
+        return sortState.dir === "asc" ? cmp : -cmp;
+      });
+
+      // Update KPIs
+      document.getElementById("kpiTotal").textContent = filtered.length;
+      document.getElementById("kpiUnconfirmed").textContent = filtered.filter(r => getVal(r, "Working hour[Repair_Status]", "Repair_Status") === "unconfirmed").length;
+      document.getElementById("kpiDispatched").textContent = filtered.filter(r => getVal(r, "Working hour[Repair_Status]", "Repair_Status") === "To be dispatched").length;
+      document.getElementById("kpiOther").textContent = filtered.filter(r => !["unconfirmed", "To be dispatched"].includes(getVal(r, "Working hour[Repair_Status]", "Repair_Status"))).length;
+
+      const tbody = document.getElementById("tableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="loading-box">ไม่พบข้อมูลที่ตรงกับเงื่อนไข</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => {
+        const guid = getVal(row, "Working hour[GUID]", "GUID");
+        const ro = getVal(row, "Working hour[Repair_Order]", "Repair_Order");
+        const status = getVal(row, "Working hour[Repair_Status]", "Repair_Status");
+        const store = getVal(row, "Working hour[Store_Name]", "Store_Name");
+        const vin = getVal(row, "Working hour[VIN_Code]", "VIN_Code");
+        const billingDate = getVal(row, "Working hour[Billing_Date]", "Billing_Date");
+        const deliveryDate = getVal(row, "New car delivery_New[Date of Delivery]", "Date of Delivery");
+        const attachments = getVal(row, "Working hour[Attachment_Files]", "Attachment_Files");
+        const noteText = getVal(row, "Working hour[Note_Text]", "Note_Text");
+
+        const jobUrl = guid ? `${D365_JOB_BASE}${encodeURIComponent(guid)}` : "#";
+
+        return `
+          <tr>
+            <td><a class="ro-link" href="${jobUrl}" target="_blank">${ro || "-"} ↗</a></td>
+            <td>${formatStatusBadge(status)}</td>
+            <td>${store || "-"}</td>
+            <td style="font-family:monospace;">${vin || "-"}</td>
+            <td style="white-space:nowrap;">${formatDate(billingDate)}</td>
+            <td style="white-space:nowrap;">${formatDate(deliveryDate)}</td>
+            <td>${formatAttachments(attachments)}</td>
+            <td style="min-width:160px;">${formatNote(noteText)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+  </script>
+</body>
+</html>
