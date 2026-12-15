@@ -48,12 +48,24 @@
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .error-msg { color: var(--gwm-red); font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; }
 
-    /* Dashboard View */
-    #dashboardView { display: none; }
+    /* Dashboard View (Freeze Top Dashboard + Table Header, Horizontal Scrollbar Always Visible at Bottom) */
+    #dashboardView {
+      display: none;
+      height: 100vh;
+      overflow: hidden;
+      flex-direction: column;
+    }
+    #dashboardView.active {
+      display: flex;
+    }
+    .frozen-top {
+      flex-shrink: 0;
+      background: var(--bg-page);
+      z-index: 20;
+    }
     header {
       background: var(--bg-card); border-bottom: 1px solid var(--border);
-      padding: 16px 28px; display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 20;
+      padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
     }
     .header-left { display: flex; align-items: center; gap: 12px; }
     .header-badge {
@@ -69,43 +81,63 @@
     }
     .btn-outline:hover { background: #F3F4F6; }
 
-    main { max-width: 1440px; margin: 0 auto; padding: 24px 28px; }
+    .top-panel {
+      max-width: 1440px; margin: 0 auto; padding: 16px 28px 12px 28px;
+    }
+
+    main {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 28px 16px 28px;
+      display: flex;
+      flex-direction: column;
+    }
 
     /* KPI Cards */
     .kpi-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px; margin-bottom: 20px;
+      gap: 14px; margin-bottom: 14px;
     }
     .kpi-card {
-      background: var(--bg-card); padding: 18px 20px; border-radius: 12px;
+      background: var(--bg-card); padding: 14px 18px; border-radius: 12px;
       border: 1px solid var(--border);
     }
-    .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
-    .kpi-value { font-size: 26px; font-weight: 700; color: var(--text-main); }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 24px; font-weight: 700; color: var(--text-main); }
     .kpi-card.accent { border-left: 4px solid var(--gwm-red); }
 
     /* Filter Bar */
     .toolbar {
-      display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
-      background: var(--bg-card); padding: 14px 16px; border-radius: 12px;
+      display: flex; flex-wrap: wrap; gap: 12px;
+      background: var(--bg-card); padding: 12px 14px; border-radius: 12px;
       border: 1px solid var(--border); align-items: center;
     }
     .toolbar input, .toolbar select {
-      padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
       font-size: 13px; outline: none; background: #fff;
     }
     .toolbar input { flex: 1; min-width: 220px; }
 
-    /* Table */
+    /* Table (Scrollable vertically & horizontally inside viewport, keeping horizontal scrollbar pinned at bottom) */
     .table-wrap {
+      flex: 1;
+      min-height: 0;
       background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border);
-      overflow-x: auto;
+      overflow: auto;
+      position: relative;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th {
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
       background: #F9FAFB; text-align: left; padding: 12px 14px;
       font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border);
       white-space: nowrap;
+      box-shadow: 0 1px 0 var(--border);
     }
     th.sortable {
       cursor: pointer; user-select: none; transition: background 0.15s, color 0.15s;
@@ -172,66 +204,72 @@
 
   <!-- DASHBOARD VIEW -->
   <div id="dashboardView">
-    <header>
-      <div class="header-left">
-        <span class="header-badge">GWM</span>
-        <div class="header-title">
-          <h2>Accessory Claim Dashboard</h2>
-          <span id="storeBadge">Store: -</span>
+    <div class="frozen-top">
+      <header>
+        <div class="header-left">
+          <span class="header-badge">GWM</span>
+          <div class="header-title">
+            <h2>Accessory Claim Dashboard</h2>
+            <span id="storeBadge">Store: -</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn-outline" onclick="loadData()">🔄 รีเฟรช</button>
+          <button class="btn-outline" onclick="logout()">ออกจากระบบ</button>
+        </div>
+      </header>
+
+      <div class="top-panel">
+        <div class="kpi-grid">
+          <div class="kpi-card accent">
+            <div class="kpi-label">รายการเคลมค้างทั้งหมด</div>
+            <div class="kpi-value" id="kpiTotal">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Unconfirmed</div>
+            <div class="kpi-value" id="kpiUnconfirmed">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">To be dispatched</div>
+            <div class="kpi-value" id="kpiDispatched">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Quality inspection / อื่นๆ</div>
+            <div class="kpi-value" id="kpiOther">0</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="searchInput" placeholder="ค้นหา Repair Order, VIN, หรือชื่อสาขา..." oninput="renderTable()" />
+          <select id="statusFilter" onchange="renderTable()">
+            <option value="">ทุกสถานะ (All Status)</option>
+          </select>
+          <select id="storeFilter" onchange="renderTable()" style="display:none;">
+            <option value="">ทุกสาขา (All Stores)</option>
+          </select>
         </div>
       </div>
-      <div class="header-actions">
-        <button class="btn-outline" onclick="loadData()">🔄 รีเฟรช</button>
-        <button class="btn-outline" onclick="logout()">ออกจากระบบ</button>
-      </div>
-    </header>
+    </div>
 
     <main>
-      <div class="kpi-grid">
-        <div class="kpi-card accent">
-          <div class="kpi-label">รายการเคลมค้างทั้งหมด</div>
-          <div class="kpi-value" id="kpiTotal">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Unconfirmed</div>
-          <div class="kpi-value" id="kpiUnconfirmed">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">To be dispatched</div>
-          <div class="kpi-value" id="kpiDispatched">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Quality inspection / อื่นๆ</div>
-          <div class="kpi-value" id="kpiOther">0</div>
-        </div>
-      </div>
-
-      <div class="toolbar">
-        <input type="text" id="searchInput" placeholder="ค้นหา Repair Order, VIN, หรือชื่อสาขา..." oninput="renderTable()" />
-        <select id="statusFilter" onchange="renderTable()">
-          <option value="">ทุกสถานะ (All Status)</option>
-        </select>
-        <select id="storeFilter" onchange="renderTable()" style="display:none;">
-          <option value="">ทุกสาขา (All Stores)</option>
-        </select>
-      </div>
-
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th class="sortable" data-sort="ro" onclick="handleSort('ro')">Repair Order (เปิด Job) <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-sort="part" onclick="handleSort('part')">Part Number / Part Name <span class="sort-icon">⇅</span></th>
               <th class="sortable" data-sort="status" onclick="handleSort('status')">Status <span class="sort-icon">⇅</span></th>
               <th class="sortable" data-sort="store" onclick="handleSort('store')">Store Name <span class="sort-icon">⇅</span></th>
               <th class="sortable" data-sort="vin" onclick="handleSort('vin')">VIN Code <span class="sort-icon">⇅</span></th>
               <th class="sortable" data-sort="billingDate" onclick="handleSort('billingDate')">Billing Date <span class="sort-icon">⇅</span></th>
               <th class="sortable" data-sort="deliveryDate" onclick="handleSort('deliveryDate')">Delivery Date <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-sort="customerDesc" onclick="handleSort('customerDesc')">Customer Description <span class="sort-icon">⇅</span></th>
               <th class="sortable" data-sort="attachments" onclick="handleSort('attachments')">Attachments (ไฟล์แนบ) <span class="sort-icon">⇅</span></th>
               <th class="sortable" data-sort="note" onclick="handleSort('note')">Note <span class="sort-icon">⇅</span></th>
             </tr>
           </thead>
           <tbody id="tableBody">
-            <tr><td colspan="8" class="loading-box">กำลังโหลดข้อมูล...</td></tr>
+            <tr><td colspan="10" class="loading-box">กำลังโหลดข้อมูล...</td></tr>
           </tbody>
         </table>
       </div>
@@ -248,8 +286,89 @@
     const FILE_DOWNLOAD_FLOW_URL = "https://defaulte44e666ccaa74db8a603f27d017cf5.f8.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/20/workflows/f41bd52aa7494e0e8a95ac9a324a78d2/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=9puaWMBfdsCmb84iAKN655VndLu5bh4KxL782ZWFhpI";
 
     let allRows = [];
+    let partRows = [{"ro": "SP-20260511639871", "code": "AC21B010011", "name": "DVR H6"}, {"ro": "SP-20260528651875", "code": "AC21B010011", "name": "DVR H6"}, {"ro": "SP-20260604656443", "code": "AC21B010013", "name": "FLOOR CARPET HAVAL H6"}, {"ro": "SP-20260615664514", "code": "AC22ES11047", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20260814708842", "code": "AC22ES11047", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20260814708848", "code": "AC23CM0001", "name": "DVR QHD"}, {"ro": "SP-20260814709149", "code": "AC23CM0001", "name": "DVR QHD"}, {"ro": "SP-20261118774861", "code": "AC23CM0001", "name": "DVR QHD"}, {"ro": "SP-20260615664557", "code": "AC23P030002", "name": "DVR GEN2"}, {"ro": "SP-20260706681734", "code": "AC25A010433", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20260706681656", "code": "AC25ES11050", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20260817710570", "code": "AC25ES11050", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20261114772002", "code": "AC25ES11050", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20261126780333", "code": "AC25ES11050", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20261127781098", "code": "AC25ES11050", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20261105766277", "code": "AC26A010434-R", "name": "Shock Right"}, {"ro": "SP-20261124778646", "code": "AC26CM006", "name": "DVR Front"}, {"ro": "SP-20261031763251", "code": "AC26CM007", "name": "DVR Rear"}, {"ro": "SP-20261118775195", "code": "AC26CM007", "name": "DVR Rear"}, {"ro": "SP-20260307604714", "code": "GJFJ00300P1-TK3", "name": "TANK300 Front Bumper"}, {"ro": "SP-20260307604714", "code": "GJFJ00300P2-TK3", "name": "Grille"}, {"ro": "SP-20260307604714", "code": "GJFJ00300P3-TK3", "name": "Rear Bumper"}, {"ro": "SP-20260307604714", "code": "GJFJ00300P4-TK3", "name": "Engine Hood"}, {"ro": "SP-20260307604714", "code": "GJFJ00300P5-TK3", "name": "Fender Flares"}, {"ro": "SP-20260129582798", "code": "GJFJ00301P-TK3", "name": "TANK300 Side Ladder"}];
+    let partMapByRo = buildPartMap(partRows);
     // ค่าเริ่มต้น: เรียงตาม Billing Date จากใหม่ไปเก่า
     let sortState = { key: "billingDate", dir: "desc" };
+
+    function buildPartMap(items) {
+      const map = {};
+      (items || []).forEach(item => {
+        const roKey = String(item.ro || "").trim().toLowerCase();
+        if (!roKey) return;
+        const code = String(item.code || "").trim();
+        const name = String(item.name || "").trim();
+        const label = [code, name].filter(Boolean).join(" - ");
+        if (!label) return;
+        if (!map[roKey]) map[roKey] = [];
+        map[roKey].push(label);
+      });
+      return map;
+    }
+
+    function parsePartCsvText(csvText) {
+      const parsed = UtilitiesParseCsv(csvText);
+      if (!parsed || parsed.length < 2) return [];
+      const headers = parsed[0].map(h => String(h || "").replace(/^\uFEFF/, "").trim());
+      const idxRo = headers.indexOf("Working hour[Repair_Order]");
+      const idxCode = headers.indexOf("Part sale[Parts_Code]");
+      const idxName = headers.indexOf("Part sale[Parts_Name]");
+      const list = [];
+      for (let i = 1; i < parsed.length; i++) {
+        const row = parsed[i];
+        if (!row || (row.length === 1 && row[0] === "")) continue;
+        const ro = idxRo >= 0 ? String(row[idxRo] || "").trim() : "";
+        const code = idxCode >= 0 ? String(row[idxCode] || "").trim() : "";
+        const name = idxName >= 0 ? String(row[idxName] || "").trim() : "";
+        if (ro) list.push({ ro, code, name });
+      }
+      return list;
+    }
+
+    // RFC-4180 CSV parser for optional part data / part CSV
+    function UtilitiesParseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { field += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(field); field = ""; }
+          else if (ch === '\r' && next === '\n') { row.push(field); rows.push(row); row = []; field = ""; i++; }
+          else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ""; }
+          else { field += ch; }
+        }
+      }
+      if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+      return rows;
+    }
+
+    function getPartsForRo(ro) {
+      const roKey = String(ro || "").trim().toLowerCase();
+      return partMapByRo[roKey] || [];
+    }
+
+    function formatPartCell(ro) {
+      const parts = getPartsForRo(ro);
+      if (!parts.length) return "";
+      return parts.map(p => escapeHtml(p)).join("<br>");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       const token = sessionStorage.getItem("ac_token");
@@ -298,7 +417,7 @@
 
     function showDashboard() {
       document.getElementById("loginView").style.display = "none";
-      document.getElementById("dashboardView").style.display = "block";
+      document.getElementById("dashboardView").classList.add("active");
       const store = sessionStorage.getItem("ac_store") || "-";
       const role = sessionStorage.getItem("ac_role") || "";
       document.getElementById("storeBadge").textContent = `${role === "ADMIN" ? "HQ Admin" : "Partner"}: ${store}`;
@@ -319,7 +438,7 @@
 
     async function loadData() {
       const tbody = document.getElementById("tableBody");
-      tbody.innerHTML = `<tr><td colspan="8" class="loading-box">กำลังดึงข้อมูลจากระบบ...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" class="loading-box">กำลังดึงข้อมูลจากระบบ...</td></tr>`;
 
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
@@ -338,16 +457,23 @@
           return;
         }
         if (result.status !== "success") {
-          tbody.innerHTML = `<tr><td colspan="8" class="loading-box" style="color:#E61F18;">เกิดข้อผิดพลาด: ${result.message}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="10" class="loading-box" style="color:#E61F18;">เกิดข้อผิดพลาด: ${result.message}</td></tr>`;
           return;
         }
 
         allRows = result.data || [];
+        if (Array.isArray(result.partData)) {{
+          partRows = result.partData;
+          partMapByRo = buildPartMap(partRows);
+        }} else if (typeof result.partCsv === "string" && result.partCsv.trim()) {{
+          partRows = parsePartCsvText(result.partCsv);
+          partMapByRo = buildPartMap(partRows);
+        }}
         populateFilters();
         updateSortIndicators();
         renderTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="8" class="loading-box" style="color:#E61F18;">ไม่สามารถดึงข้อมูลได้ กรุณาลองใหม่</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="loading-box" style="color:#E61F18;">ไม่สามารถดึงข้อมูลได้ กรุณาลองใหม่</td></tr>`;
       }
     }
 
@@ -397,6 +523,7 @@
     function getSortValue(row, key) {
       switch (key) {
         case "ro": return String(getVal(row, "Working hour[Repair_Order]", "Repair_Order")).toLowerCase();
+        case "part": return getPartsForRo(getVal(row, "Working hour[Repair_Order]", "Repair_Order")).join(" ").toLowerCase();
         case "status": return String(getVal(row, "Working hour[Repair_Status]", "Repair_Status")).toLowerCase();
         case "store": return String(getVal(row, "Working hour[Store_Name]", "Store_Name")).toLowerCase();
         case "vin": return String(getVal(row, "Working hour[VIN_Code]", "VIN_Code")).toLowerCase();
@@ -408,6 +535,8 @@
           const t = Date.parse(getVal(row, "New car delivery_New[Date of Delivery]", "Date of Delivery"));
           return isNaN(t) ? 0 : t;
         }
+        case "customerDesc":
+          return String(getVal(row, "Working hour[Customer_Description]", "Customer_Description")).toLowerCase();
         case "attachments": {
           const raw = String(getVal(row, "Working hour[Attachment_Files]", "Attachment_Files") || "").trim();
           return raw ? raw.split(" | ").filter(Boolean).length : 0;
@@ -431,6 +560,16 @@
       else if (s.includes("dispatched")) cls = "st-dispatch";
       else if (s.includes("quality")) cls = "st-qc";
       return `<span class="status-badge ${cls}">${status || "-"}</span>`;
+    }
+
+    function formatCustomerDescription(rawDesc) {
+      if (!rawDesc) return `<span style="color:#9CA3AF;">-</span>`;
+      const lines = String(rawDesc).split(" | ").map(part => {
+        const htmlWithBreaks = String(part).replace(/<\/p>|<br\s*\/?>|<\/div>/gi, "\n");
+        const doc = new DOMParser().parseFromString(htmlWithBreaks, "text/html");
+        return (doc.body.textContent || "").split("\n").map(l => l.trim()).filter(Boolean).join("<br>");
+      }).filter(Boolean);
+      return lines.length ? lines.join("<br>") : `<span style="color:#9CA3AF;">-</span>`;
     }
 
     function formatAttachments(raw) {
@@ -474,7 +613,9 @@
 
         if (stFilter && status !== stFilter) return false;
         if (storeFilter && store !== storeFilter) return false;
-        if (q && !ro.includes(q) && !vin.includes(q) && !store.toLowerCase().includes(q)) return false;
+        const partText = getPartsForRo(getVal(row, "Working hour[Repair_Order]", "Repair_Order")).join(" ").toLowerCase();
+        const customerDesc = String(getVal(row, "Working hour[Customer_Description]", "Customer_Description")).toLowerCase();
+        if (q && !ro.includes(q) && !vin.includes(q) && !store.toLowerCase().includes(q) && !partText.includes(q) && !customerDesc.includes(q)) return false;
         return true;
       });
 
@@ -498,7 +639,7 @@
 
       const tbody = document.getElementById("tableBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="loading-box">ไม่พบข้อมูลที่ตรงกับเงื่อนไข</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="loading-box">ไม่พบข้อมูลที่ตรงกับเงื่อนไข</td></tr>`;
         return;
       }
 
@@ -518,11 +659,13 @@
         return `
           <tr>
             <td><a class="ro-link" href="${jobUrl}" target="_blank">${ro || "-"} ↗</a></td>
+            <td style="white-space:pre-line;">${formatPartCell(ro)}</td>
             <td>${formatStatusBadge(status)}</td>
             <td>${store || "-"}</td>
             <td style="font-family:monospace;">${vin || "-"}</td>
             <td style="white-space:nowrap;">${formatDate(billingDate)}</td>
             <td style="white-space:nowrap;">${formatDate(deliveryDate)}</td>
+            <td style="min-width:200px; max-width:300px; white-space:pre-line; word-break:break-word;">${formatCustomerDescription(getVal(row, "Working hour[Customer_Description]", "Customer_Description"))}</td>
             <td>${formatAttachments(attachments)}</td>
             <td style="min-width:160px;">${formatNote(noteText)}</td>
           </tr>
