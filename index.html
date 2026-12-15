@@ -177,6 +177,71 @@
     .attach-chip:hover { background: #FEE2E2; border-color: #FCA5A5; color: var(--gwm-red); }
 
     .loading-box { text-align: center; padding: 48px; color: var(--text-muted); font-size: 14px; }
+
+    /* Add Note Button & Modal (Admin Only) */
+    .note-cell-wrap { display: flex; flex-direction: column; gap: 8px; min-width: 185px; }
+    .btn-add-note {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      align-self: flex-start;
+      padding: 5px 10px; font-size: 12px; font-weight: 500;
+      color: var(--gwm-red); background: #FEF2F2;
+      border: 1px solid #FECACA; border-radius: 6px;
+      cursor: pointer; transition: 0.15s; white-space: nowrap;
+    }
+    .btn-add-note:hover { background: var(--gwm-red); color: #fff; border-color: var(--gwm-red); }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(17, 24, 39, 0.5);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff; width: 100%; max-width: 480px;
+      border-radius: 14px; padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.18); border: 1px solid var(--border);
+    }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-header h3 { font-size: 16px; font-weight: 600; color: var(--text-main); }
+    .modal-close {
+      background: none; border: none; font-size: 20px; line-height: 1;
+      color: var(--text-muted); cursor: pointer; padding: 2px 6px;
+    }
+    .modal-close:hover { color: var(--text-main); }
+    .modal-meta {
+      background: #F9FAFB; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;
+    }
+    .modal-meta strong { color: var(--text-main); }
+    .modal-textarea {
+      width: 100%; min-height: 110px; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: 10px;
+      font-size: 13.5px; resize: vertical; outline: none; transition: 0.2s;
+    }
+    .modal-textarea:focus { border-color: var(--gwm-red); box-shadow: 0 0 0 3px rgba(230,31,24,0.1); }
+    .modal-actions {
+      display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;
+    }
+    .btn-save-note {
+      padding: 9px 18px; background: var(--gwm-red); color: #fff;
+      border: none; border-radius: 8px; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn-save-note:hover { background: var(--gwm-red-dark); }
+    .btn-save-note:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .toast-msg {
+      position: fixed; bottom: 24px; right: 24px; z-index: 60;
+      background: #1F2937; color: #fff; padding: 10px 16px;
+      border-radius: 10px; font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: 0.2s;
+    }
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
@@ -187,7 +252,7 @@
       <div class="brand-bar"></div>
       <h1>Accessory Claim</h1>
       <p>เข้าสู่ระบบด้วยบัญชีพาร์ทเนอร์เพื่อตรวจสอบสถานะเคลม</p>
-      <form id="loginForm">
+      <form id="loginForm" action="javascript:void(0);" onsubmit="return handleLoginSubmit(event)">
         <div class="form-group">
           <label>Username</label>
           <input type="text" id="username" required autocomplete="username" placeholder="ระบุชื่อผู้ใช้งาน" />
@@ -276,7 +341,54 @@
     </main>
   </div>
 
+  <!-- ADD NOTE MODAL (ADMIN ONLY) -->
+  <div class="modal-backdrop" id="noteModal" onclick="if(event.target===this) closeNoteModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>เพิ่ม Note เข้าระบบ Dataverse</h3>
+        <button type="button" class="modal-close" onclick="closeNoteModal()">&times;</button>
+      </div>
+      <div class="modal-meta">
+        <div>Repair Order: <strong id="modalRoText">-</strong></div>
+        <div>Store: <span id="modalStoreText">-</span></div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="noteInput">ข้อความ Note</label>
+        <textarea id="noteInput" class="modal-textarea" placeholder="พิมพ์รายละเอียดหมายเหตุ หรือสถานะจัดส่งอะไหล่..."></textarea>
+      </div>
+      <div class="error-msg" id="noteModalError" style="text-align:left; margin-top:8px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" onclick="closeNoteModal()">ยกเลิก</button>
+        <button type="button" class="btn-save-note" id="saveNoteBtn" onclick="submitNote()">บันทึก Note</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
   <script>
+    // แสดงข้อผิดพลาดของสคริปต์บนหน้า Login ทันทีหากเกิดปัญหา
+    window.addEventListener("error", (ev) => {
+      const errEl = document.getElementById("loginError");
+      if (errEl && !errEl.textContent) {
+        errEl.textContent = "Script Error: " + (ev.message || "เกิดข้อผิดพลาดในหน้าเว็บ");
+      }
+    });
+
+    // Safe sessionStorage (รองรับทั้ง GitHub Pages และเปิดไฟล์ตรงจากเครื่อง file://)
+    const _memStore = {};
+    function safeGet(key) {
+      try { return sessionStorage.getItem(key); } catch (e) { return _memStore[key] || null; }
+    }
+    function safeSet(key, val) {
+      _memStore[key] = val;
+      try { sessionStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeClear() {
+      Object.keys(_memStore).forEach(k => delete _memStore[k]);
+      try { safeClear(); } catch (e) {}
+    }
+
     // ==========================================
     // CONFIGURATION
     // ==========================================
@@ -294,14 +406,17 @@
     function buildPartMap(items) {
       const map = {};
       (items || []).forEach(item => {
-        const roKey = String(item.ro || "").trim().toLowerCase();
+        const rawRo = item.ro !== undefined ? item.ro : (item["Working hour[Repair_Order]"] || item["Repair_Order"] || "");
+        const roKey = String(rawRo || "").trim().toLowerCase();
         if (!roKey) return;
-        const code = String(item.code || "").trim();
-        const name = String(item.name || "").trim();
+        const rawCode = item.code !== undefined ? item.code : (item["Part sale[Parts_Code]"] || item["Parts_Code"] || "");
+        const rawName = item.name !== undefined ? item.name : (item["Part sale[Parts_Name]"] || item["Parts_Name"] || "");
+        const code = String(rawCode || "").trim();
+        const name = String(rawName || "").trim();
         const label = [code, name].filter(Boolean).join(" - ");
         if (!label) return;
         if (!map[roKey]) map[roKey] = [];
-        map[roKey].push(label);
+        if (!map[roKey].includes(label)) map[roKey].push(label);
       });
       return map;
     }
@@ -371,17 +486,25 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      const token = sessionStorage.getItem("ac_token");
+      const token = safeGet("ac_token");
       if (token) {
         showDashboard();
         loadData();
       }
     });
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    async function handleLoginSubmit(e) {
+      if (e && e.preventDefault) e.preventDefault();
       const btn = document.getElementById("loginBtn");
       const errEl = document.getElementById("loginError");
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (!username || !password) {
+        errEl.textContent = "กรุณาระบุ Username และ Password";
+        return false;
+      }
+
       btn.disabled = true;
       btn.textContent = "กำลังตรวจสอบสิทธิ์...";
       errEl.textContent = "";
@@ -392,40 +515,49 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "login",
-            username: document.getElementById("username").value.trim(),
-            password: document.getElementById("password").value.trim()
+            username: username,
+            password: password
           })
         });
-        const result = await res.json();
+
+        const rawText = await res.text();
+        let result;
+        try {
+          result = JSON.parse(rawText);
+        } catch (parseErr) {
+          errEl.textContent = "เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง (HTTP " + res.status + ") กรุณาตรวจสอบการ Deploy ของ Apps Script";
+          return false;
+        }
 
         if (result.status === "success") {
-          sessionStorage.setItem("ac_token", result.token);
-          sessionStorage.setItem("ac_store", result.storeName);
-          sessionStorage.setItem("ac_role", result.role);
+          safeSet("ac_token", result.token);
+          safeSet("ac_store", result.storeName);
+          safeSet("ac_role", result.role);
           showDashboard();
           loadData();
         } else {
           errEl.textContent = result.message || "เข้าสู่ระบบไม่สำเร็จ";
         }
       } catch (err) {
-        errEl.textContent = "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้";
+        errEl.textContent = "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ (" + (err && err.message ? err.message : "Network Error") + ")";
       } finally {
         btn.disabled = false;
         btn.textContent = "เข้าสู่ระบบ";
       }
-    });
+      return false;
+    }
 
     function showDashboard() {
       document.getElementById("loginView").style.display = "none";
       document.getElementById("dashboardView").classList.add("active");
-      const store = sessionStorage.getItem("ac_store") || "-";
-      const role = sessionStorage.getItem("ac_role") || "";
+      const store = safeGet("ac_store") || "-";
+      const role = safeGet("ac_role") || "";
       document.getElementById("storeBadge").textContent = `${role === "ADMIN" ? "HQ Admin" : "Partner"}: ${store}`;
     }
 
     async function logout() {
-      const token = sessionStorage.getItem("ac_token");
-      sessionStorage.clear();
+      const token = safeGet("ac_token");
+      safeClear();
       if (token) {
         fetch(GAS_WEB_APP_URL, {
           method: "POST",
@@ -446,7 +578,7 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "getData",
-            token: sessionStorage.getItem("ac_token")
+            token: safeGet("ac_token")
           })
         });
         const result = await res.json();
@@ -462,13 +594,13 @@
         }
 
         allRows = result.data || [];
-        if (Array.isArray(result.partData)) {{
+        if (Array.isArray(result.partData)) {
           partRows = result.partData;
           partMapByRo = buildPartMap(partRows);
-        }} else if (typeof result.partCsv === "string" && result.partCsv.trim()) {{
+        } else if (typeof result.partCsv === "string" && result.partCsv.trim()) {
           partRows = parsePartCsvText(result.partCsv);
           partMapByRo = buildPartMap(partRows);
-        }}
+        }
         populateFilters();
         updateSortIndicators();
         renderTable();
@@ -656,6 +788,10 @@
 
         const jobUrl = guid ? `${D365_JOB_BASE}${encodeURIComponent(guid)}` : "#";
 
+        const addNoteBtnHtml = (isAdmin() && guid)
+          ? `<button type="button" class="btn-add-note" data-guid="${escapeHtml(guid)}" data-ro="${escapeHtml(ro)}" data-store="${escapeHtml(store)}" onclick="openNoteModalFromBtn(this)">+ Add Note</button>`
+          : "";
+
         return `
           <tr>
             <td><a class="ro-link" href="${jobUrl}" target="_blank">${ro || "-"} ↗</a></td>
@@ -667,10 +803,119 @@
             <td style="white-space:nowrap;">${formatDate(deliveryDate)}</td>
             <td style="min-width:200px; max-width:300px; white-space:pre-line; word-break:break-word;">${formatCustomerDescription(getVal(row, "Working hour[Customer_Description]", "Customer_Description"))}</td>
             <td>${formatAttachments(attachments)}</td>
-            <td style="min-width:160px;">${formatNote(noteText)}</td>
+            <td>
+              <div class="note-cell-wrap">
+                <div>${formatNote(noteText)}</div>
+                ${addNoteBtnHtml}
+              </div>
+            </td>
           </tr>
         `;
       }).join("");
+    }
+
+    // ==========================================
+    // ADMIN ADD NOTE TO DATAVERSE
+    // ==========================================
+    let currentNoteTarget = { guid: "", ro: "", store: "" };
+
+    function isAdmin() {
+      return (safeGet("ac_role") || "").trim().toUpperCase() === "ADMIN";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function openNoteModalFromBtn(btn) {
+      if (!isAdmin()) return;
+      currentNoteTarget = {
+        guid: btn.getAttribute("data-guid") || "",
+        ro: btn.getAttribute("data-ro") || "-",
+        store: btn.getAttribute("data-store") || "-"
+      };
+      document.getElementById("modalRoText").textContent = currentNoteTarget.ro;
+      document.getElementById("modalStoreText").textContent = currentNoteTarget.store;
+      document.getElementById("noteInput").value = "";
+      document.getElementById("noteModalError").textContent = "";
+      document.getElementById("noteModal").classList.add("open");
+      setTimeout(() => document.getElementById("noteInput").focus(), 50);
+    }
+
+    function closeNoteModal() {
+      document.getElementById("noteModal").classList.remove("open");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeNoteModal();
+    });
+
+    async function submitNote() {
+      if (!isAdmin()) return;
+      const noteText = document.getElementById("noteInput").value.trim();
+      const errEl = document.getElementById("noteModalError");
+      const btn = document.getElementById("saveNoteBtn");
+
+      if (!noteText) {
+        errEl.textContent = "กรุณากรอกข้อความ Note ก่อนบันทึก";
+        return;
+      }
+      if (!currentNoteTarget.guid) {
+        errEl.textContent = "ไม่พบ Job GUID ของรายการนี้";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึกลง Dataverse...";
+      errEl.textContent = "";
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "addNote",
+            token: safeGet("ac_token"),
+            jobGuid: currentNoteTarget.guid,
+            noteText: noteText
+          })
+        });
+        const result = await res.json();
+
+        if (result.status === "unauthorized") {
+          alert(result.message);
+          logout();
+          return;
+        }
+        if (result.status !== "success") {
+          errEl.textContent = result.message || "บันทึก Note ไม่สำเร็จ";
+          return;
+        }
+
+        // อัปเดตแสดงผล Note ใหม่บนหน้าจอทันที
+        const targetRow = allRows.find(r => String(getVal(r, "Working hour[GUID]", "GUID")).trim() === currentNoteTarget.guid);
+        if (targetRow) {
+          const prev = String(getVal(targetRow, "Working hour[Note_Text]", "Note_Text") || "").trim();
+          const updated = prev ? `${prev} | ${noteText}` : noteText;
+          if (targetRow["Working hour[Note_Text]"] !== undefined) targetRow["Working hour[Note_Text]"] = updated;
+          if (targetRow["Note_Text"] !== undefined || targetRow["Working hour[Note_Text]"] === undefined) {
+            targetRow["Note_Text"] = updated;
+          }
+        }
+
+        closeNoteModal();
+        renderTable();
+        showToast(`บันทึก Note สำหรับ ${currentNoteTarget.ro} ลง Dataverse สำเร็จ`);
+      } catch (err) {
+        errEl.textContent = "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "บันทึก Note";
+      }
     }
   </script>
 </body>
