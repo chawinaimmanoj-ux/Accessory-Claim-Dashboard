@@ -34,11 +34,13 @@
     .login-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
     .form-group { margin-bottom: 16px; }
     .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
-    .form-group input {
+    .form-group input, .form-group select {
       width: 100%; padding: 11px 14px; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 14px; outline: none; transition: 0.2s;
+      border-radius: 10px; font-size: 14px; outline: none; transition: 0.2s; background: #fff;
     }
-    .form-group input:focus { border-color: var(--gwm-red); box-shadow: 0 0 0 3px rgba(230,31,24,0.1); }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--gwm-red); box-shadow: 0 0 0 3px rgba(230,31,24,0.1);
+    }
     .btn-primary {
       width: 100%; padding: 12px; background: var(--gwm-red); color: #fff;
       border: none; border-radius: 10px; font-size: 14px; font-weight: 500;
@@ -78,18 +80,19 @@
     .btn-outline {
       padding: 8px 14px; background: #fff; border: 1px solid var(--border);
       border-radius: 8px; font-size: 13px; cursor: pointer; color: var(--text-main);
+      transition: 0.15s;
     }
     .btn-outline:hover { background: #F3F4F6; }
 
     .top-panel {
-      max-width: 1440px; margin: 0 auto; padding: 16px 28px 12px 28px;
+      max-width: 1480px; width: 100%; margin: 0 auto; padding: 16px 28px 12px 28px;
     }
 
     main {
       flex: 1;
       min-height: 0;
       width: 100%;
-      max-width: 1440px;
+      max-width: 1480px;
       margin: 0 auto;
       padding: 0 28px 16px 28px;
       display: flex;
@@ -108,6 +111,8 @@
     .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
     .kpi-value { font-size: 24px; font-weight: 700; color: var(--text-main); }
     .kpi-card.accent { border-left: 4px solid var(--gwm-red); }
+    .kpi-value.text-green { color: #15803D; }
+    .kpi-value.text-red { color: #B91C1C; }
 
     /* Filter Bar */
     .toolbar {
@@ -121,7 +126,7 @@
     }
     .toolbar input { flex: 1; min-width: 220px; }
 
-    /* Table (Scrollable vertically & horizontally inside viewport, keeping horizontal scrollbar pinned at bottom) */
+    /* Table */
     .table-wrap {
       flex: 1;
       min-height: 0;
@@ -157,6 +162,7 @@
       display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
     }
     .ro-link:hover { text-decoration: underline; }
+    .ro-plain { font-weight: 600; color: var(--text-main); white-space: nowrap; }
 
     .status-badge {
       display: inline-block; padding: 3px 10px; border-radius: 999px;
@@ -167,6 +173,21 @@
     .st-qc { background: #E0E7FF; color: #3730A3; }
     .st-default { background: #F3F4F6; color: #374151; }
 
+    /* Supplier Status Badges */
+    .sup-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 500; white-space: nowrap;
+    }
+    .sup-pending { background: #FEF3C7; color: #92400E; }
+    .sup-approved { background: #DCFCE7; color: #166534; }
+    .sup-rejected { background: #FEE2E2; color: #991B1B; }
+    .sup-unanswered { background: #F3F4F6; color: #6B7280; }
+    .approve-preview-box {
+      background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px;
+      padding: 12px 14px; font-size: 13px; color: #166534; margin-top: 4px;
+    }
+
     .attach-list { display: flex; flex-wrap: wrap; gap: 6px; max-width: 340px; }
     .attach-chip {
       display: inline-flex; align-items: center; gap: 4px;
@@ -176,10 +197,28 @@
     }
     .attach-chip:hover { background: #FEE2E2; border-color: #FCA5A5; color: var(--gwm-red); }
 
+    .cn-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; background: #ECFDF5; border: 1px solid #A7F3D0;
+      border-radius: 6px; font-size: 12px; font-weight: 500; color: #065F46;
+      text-decoration: none; transition: 0.15s; align-self: flex-start;
+      max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .cn-chip:hover { background: #D1FAE5; border-color: #6EE7B7; }
+
     .loading-box { text-align: center; padding: 48px; color: var(--text-muted); font-size: 14px; }
 
-    /* Add Note Button & Modal (Admin Only) */
+    /* Cell Action Wrappers & Buttons */
     .note-cell-wrap { display: flex; flex-direction: column; gap: 8px; min-width: 185px; }
+    .sup-cell-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 220px; max-width: 280px; }
+    .sup-meta-text { font-size: 12px; color: var(--text-muted); line-height: 1.45; word-break: break-word; }
+    .sup-remark-box {
+      background: #F9FAFB; border-left: 3px solid #D1D5DB;
+      padding: 5px 8px; border-radius: 4px; font-size: 12px;
+      color: var(--text-main); word-break: break-word; white-space: pre-line;
+    }
+    .sup-actions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+
     .btn-add-note {
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
       align-self: flex-start;
@@ -190,6 +229,35 @@
     }
     .btn-add-note:hover { background: var(--gwm-red); color: #fff; border-color: var(--gwm-red); }
 
+    .btn-send-sup {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      align-self: flex-start;
+      padding: 5px 11px; font-size: 12px; font-weight: 500;
+      color: #1F2937; background: #F9FAFB;
+      border: 1px solid #D1D5DB; border-radius: 6px;
+      cursor: pointer; transition: 0.15s; white-space: nowrap;
+    }
+    .btn-send-sup:hover { background: #1F2937; color: #fff; border-color: #1F2937; }
+
+    .btn-mini {
+      padding: 3px 8px; font-size: 11.5px; font-weight: 500;
+      border-radius: 5px; cursor: pointer; transition: 0.15s;
+      background: #fff; border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .btn-mini:hover { background: #F3F4F6; color: var(--text-main); }
+    .btn-mini.danger:hover { background: #FEF2F2; color: var(--gwm-red); border-color: #FECACA; }
+
+    .btn-review-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      align-self: flex-start;
+      padding: 7px 14px; font-size: 12.5px; font-weight: 500;
+      color: #fff; background: var(--gwm-red);
+      border: none; border-radius: 7px;
+      cursor: pointer; transition: 0.15s; white-space: nowrap;
+    }
+    .btn-review-primary:hover { background: var(--gwm-red-dark); }
+
+    /* Modals */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 50;
       background: rgba(17, 24, 39, 0.5);
@@ -197,7 +265,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: #fff; width: 100%; max-width: 480px;
+      background: #fff; width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
       border-radius: 14px; padding: 24px;
       box-shadow: 0 20px 40px rgba(0,0,0,0.18); border: 1px solid var(--border);
     }
@@ -214,10 +282,11 @@
     .modal-meta {
       background: #F9FAFB; border: 1px solid var(--border); border-radius: 8px;
       padding: 10px 12px; font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;
+      line-height: 1.55;
     }
     .modal-meta strong { color: var(--text-main); }
     .modal-textarea {
-      width: 100%; min-height: 110px; padding: 10px 12px;
+      width: 100%; min-height: 95px; padding: 10px 12px;
       border: 1px solid var(--border); border-radius: 10px;
       font-size: 13.5px; resize: vertical; outline: none; transition: 0.2s;
     }
@@ -232,6 +301,47 @@
     }
     .btn-save-note:hover { background: var(--gwm-red-dark); }
     .btn-save-note:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Supplier Decision Cards */
+    .decision-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+    }
+    .decision-card {
+      border: 2px solid var(--border); border-radius: 10px; padding: 14px 12px;
+      text-align: center; cursor: pointer; transition: 0.15s; background: #fff;
+      user-select: none;
+    }
+    .decision-card:hover { background: #F9FAFB; }
+    .decision-card .dc-icon { font-size: 20px; margin-bottom: 4px; }
+    .decision-card .dc-title { font-size: 13.5px; font-weight: 600; color: var(--text-main); }
+    .decision-card .dc-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .decision-card.selected-approve {
+      border-color: #16A34A; background: #F0FDF4;
+    }
+    .decision-card.selected-approve .dc-title { color: #166534; }
+    .decision-card.selected-reject {
+      border-color: var(--gwm-red); background: #FEF2F2;
+    }
+    .decision-card.selected-reject .dc-title { color: #991B1B; }
+
+    /* Credit Note Upload Box */
+    .upload-box {
+      border: 1.5px dashed #CBD5E1; border-radius: 10px; padding: 12px 14px;
+      background: #F8FAFC; margin-bottom: 14px;
+    }
+    .upload-box label.upload-title {
+      display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text-main);
+    }
+    .upload-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
+    .upload-existing {
+      margin-top: 8px; font-size: 12px; color: #065F46;
+      background: #ECFDF5; border: 1px solid #A7F3D0; padding: 6px 10px; border-radius: 6px;
+    }
+    .file-preview-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 8px; padding: 6px 10px; background: #fff;
+      border: 1px solid var(--border); border-radius: 6px; font-size: 12px;
+    }
 
     .toast-msg {
       position: fixed; bottom: 24px; right: 24px; z-index: 60;
@@ -251,7 +361,7 @@
     <div class="login-card">
       <div class="brand-bar"></div>
       <h1>Accessory Claim</h1>
-      <p>เข้าสู่ระบบด้วยบัญชีพาร์ทเนอร์เพื่อตรวจสอบสถานะเคลม</p>
+      <p>เข้าสู่ระบบเพื่อตรวจสอบสถานะเคลมอะไหล่ตกแต่ง</p>
       <form id="loginForm" action="javascript:void(0);" onsubmit="return handleLoginSubmit(event)">
         <div class="form-group">
           <label>Username</label>
@@ -285,33 +395,40 @@
       </header>
 
       <div class="top-panel">
-        <div class="kpi-grid">
+        <div class="kpi-grid" id="kpiGrid">
           <div class="kpi-card accent">
-            <div class="kpi-label">รายการเคลมค้างทั้งหมด</div>
-            <div class="kpi-value" id="kpiTotal">0</div>
+            <div class="kpi-label" id="kpiLabel1">รายการเคลมค้างทั้งหมด</div>
+            <div class="kpi-value" id="kpiVal1">0</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Unconfirmed</div>
-            <div class="kpi-value" id="kpiUnconfirmed">0</div>
+            <div class="kpi-label" id="kpiLabel2">Unconfirmed</div>
+            <div class="kpi-value" id="kpiVal2">0</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">To be dispatched</div>
-            <div class="kpi-value" id="kpiDispatched">0</div>
+            <div class="kpi-label" id="kpiLabel3">To be dispatched</div>
+            <div class="kpi-value" id="kpiVal3">0</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Quality inspection / อื่นๆ</div>
-            <div class="kpi-value" id="kpiOther">0</div>
+            <div class="kpi-label" id="kpiLabel4">Quality inspection / อื่นๆ</div>
+            <div class="kpi-value" id="kpiVal4">0</div>
           </div>
         </div>
 
         <div class="toolbar">
-          <input type="text" id="searchInput" placeholder="ค้นหา Repair Order, VIN, หรือชื่อสาขา..." oninput="renderTable()" />
+          <input type="text" id="searchInput" placeholder="ค้นหา Repair Order, VIN, อะไหล่, หรือชื่อสาขา..." oninput="renderTable()" />
           <select id="statusFilter" onchange="renderTable()">
             <option value="">ทุกสถานะ (All Status)</option>
           </select>
           <select id="storeFilter" onchange="renderTable()" style="display:none;">
             <option value="">ทุกสาขา (All Stores)</option>
           </select>
+          <select id="adminResponseFilter" onchange="renderTable()" style="display:none;">
+            <option value="">สถานะตอบกลับ Admin ทั้งหมด</option>
+            <option value="UNANSWERED">รอ Admin ตอบ</option>
+            <option value="APPROVED">Admin อนุมัติแล้ว</option>
+            <option value="REJECTED">Admin ไม่อนุมัติ</option>
+          </select>
+          <select id="supplierStatusFilter" onchange="renderTable()" style="display:none;"></select>
         </div>
       </div>
     </div>
@@ -319,20 +436,7 @@
     <main>
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th class="sortable" data-sort="ro" onclick="handleSort('ro')">Repair Order (เปิด Job) <span class="sort-icon">⇅</span></th>
-              <th class="sortable" data-sort="part" onclick="handleSort('part')">Part Number / Part Name <span class="sort-icon">⇅</span></th>
-              <th class="sortable" data-sort="status" onclick="handleSort('status')">Status <span class="sort-icon">⇅</span></th>
-              <th class="sortable" data-sort="store" onclick="handleSort('store')">Store Name <span class="sort-icon">⇅</span></th>
-              <th class="sortable" data-sort="vin" onclick="handleSort('vin')">VIN Code <span class="sort-icon">⇅</span></th>
-              <th class="sortable" data-sort="billingDate" onclick="handleSort('billingDate')">Billing Date <span class="sort-icon">⇅</span></th>
-              <th class="sortable" data-sort="deliveryDate" onclick="handleSort('deliveryDate')">Delivery Date <span class="sort-icon">⇅</span></th>
-              <th class="sortable" data-sort="customerDesc" onclick="handleSort('customerDesc')">Customer Description <span class="sort-icon">⇅</span></th>
-              <th class="sortable" data-sort="attachments" onclick="handleSort('attachments')">Attachments (ไฟล์แนบ) <span class="sort-icon">⇅</span></th>
-              <th class="sortable" data-sort="note" onclick="handleSort('note')">Note <span class="sort-icon">⇅</span></th>
-            </tr>
-          </thead>
+          <thead id="tableHead"></thead>
           <tbody id="tableBody">
             <tr><td colspan="10" class="loading-box">กำลังโหลดข้อมูล...</td></tr>
           </tbody>
@@ -341,25 +445,134 @@
     </main>
   </div>
 
-  <!-- ADD NOTE MODAL (ADMIN ONLY) -->
+  <!-- MODAL 1: ADMIN APPROVE / REJECT & ADD NOTE TO DATAVERSE (ADMIN ONLY) -->
   <div class="modal-backdrop" id="noteModal" onclick="if(event.target===this) closeNoteModal()">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>เพิ่ม Note เข้าระบบ Dataverse</h3>
+        <h3>พิจารณาเคลม &amp; บันทึก Note (Admin)</h3>
         <button type="button" class="modal-close" onclick="closeNoteModal()">&times;</button>
       </div>
       <div class="modal-meta">
         <div>Repair Order: <strong id="modalRoText">-</strong></div>
         <div>Store: <span id="modalStoreText">-</span></div>
       </div>
-      <div class="form-group" style="margin-bottom:0;">
-        <label for="noteInput">ข้อความ Note</label>
-        <textarea id="noteInput" class="modal-textarea" placeholder="พิมพ์รายละเอียดหมายเหตุ หรือสถานะจัดส่งอะไหล่..."></textarea>
+
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>เลือกผลการพิจารณา *</label>
       </div>
+      <div class="decision-grid">
+        <div class="decision-card" id="adminCardApprove" onclick="selectAdminDecision('APPROVED')">
+          <div class="dc-icon">✅</div>
+          <div class="dc-title">Approve</div>
+          <div class="dc-sub">ส่ง Note คำว่า "อนุมัติ"</div>
+        </div>
+        <div class="decision-card" id="adminCardReject" onclick="selectAdminDecision('REJECTED')">
+          <div class="dc-icon">❌</div>
+          <div class="dc-title">Reject</div>
+          <div class="dc-sub">พิมพ์ข้อความ Note เอง</div>
+        </div>
+      </div>
+
+      <div id="adminApprovePreview" class="approve-preview-box" style="display:none;">
+        ระบบจะส่งข้อความ <strong>"อนุมัติ"</strong> เข้า Dataverse Note และบันทึกสถานะ <strong>Approved</strong> ทันที
+      </div>
+
+      <div class="form-group" id="adminRejectNoteGroup" style="display:none; margin-bottom:0;">
+        <label for="noteInput">ข้อความ Note / เหตุผลที่ Reject *</label>
+        <textarea id="noteInput" class="modal-textarea" placeholder="พิมพ์รายละเอียดหมายเหตุ หรือเหตุผลที่ไม่อนุมัติ..."></textarea>
+      </div>
+
       <div class="error-msg" id="noteModalError" style="text-align:left; margin-top:8px;"></div>
       <div class="modal-actions">
         <button type="button" class="btn-outline" onclick="closeNoteModal()">ยกเลิก</button>
-        <button type="button" class="btn-save-note" id="saveNoteBtn" onclick="submitNote()">บันทึก Note</button>
+        <button type="button" class="btn-save-note" id="saveNoteBtn" onclick="submitNote()">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ASSIGN TO SUPPLIER (ADMIN ONLY) -->
+  <div class="modal-backdrop" id="assignModal" onclick="if(event.target===this) closeAssignModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>ส่งงานเคลมให้ Supplier ตรวจสอบ</h3>
+        <button type="button" class="modal-close" onclick="closeAssignModal()">&times;</button>
+      </div>
+      <div class="modal-meta">
+        <div>Repair Order: <strong id="assignRoText">-</strong></div>
+        <div>Store: <span id="assignStoreText">-</span></div>
+        <div>Part: <span id="assignPartText">-</span></div>
+      </div>
+      <div class="form-group">
+        <label for="supplierSelect">เลือก Supplier ผู้รับผิดชอบ *</label>
+        <select id="supplierSelect">
+          <option value="">-- เลือก Supplier --</option>
+        </select>
+        <div id="noSupplierHint" style="display:none; font-size:12px; color:#B91C1C; margin-top:6px;">
+          ยังไม่มีบัญชี Role = SUPPLIER ในแท็บ Users ของ Google Sheets กรุณาเพิ่มก่อนส่งงาน
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="adminNoteInput">ข้อความฝากถึง Supplier (ไม่บังคับ)</label>
+        <textarea id="adminNoteInput" class="modal-textarea" placeholder="เช่น รบกวนตรวจสอบวิดีโออาการเสีย และยืนยันการเคลม..."></textarea>
+      </div>
+      <div class="error-msg" id="assignModalError" style="text-align:left; margin-top:8px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" onclick="closeAssignModal()">ยกเลิก</button>
+        <button type="button" class="btn-save-note" id="saveAssignBtn" onclick="submitAssignSupplier()">ส่งงานให้ Supplier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SUPPLIER REVIEW & CREDIT NOTE UPLOAD (SUPPLIER ONLY) -->
+  <div class="modal-backdrop" id="reviewModal" onclick="if(event.target===this) closeReviewModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>พิจารณาอนุมัติงานเคลม (Supplier Review)</h3>
+        <button type="button" class="modal-close" onclick="closeReviewModal()">&times;</button>
+      </div>
+      <div class="modal-meta">
+        <div>Repair Order: <strong id="reviewRoText">-</strong></div>
+        <div>Part: <span id="reviewPartText">-</span></div>
+        <div id="reviewAdminNoteRow" style="display:none; margin-top:4px;">Admin Note: <strong id="reviewAdminNoteText">-</strong></div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>ผลการพิจารณา *</label>
+      </div>
+      <div class="decision-grid">
+        <div class="decision-card" id="cardApprove" onclick="selectDecision('APPROVED')">
+          <div class="dc-icon">✅</div>
+          <div class="dc-title">อนุมัติเคลม (Approve)</div>
+          <div class="dc-sub">ยินยอมเคลมและออก CN</div>
+        </div>
+        <div class="decision-card" id="cardReject" onclick="selectDecision('REJECTED')">
+          <div class="dc-icon">❌</div>
+          <div class="dc-title">ไม่อนุมัติ (Reject)</div>
+          <div class="dc-sub">ปฏิเสธเคลม (ต้องระบุเหตุผล)</div>
+        </div>
+      </div>
+
+      <!-- Credit Note Upload (Visible when APPROVED) -->
+      <div class="upload-box" id="cnUploadSection" style="display:none;">
+        <label class="upload-title" for="cnFileInput">แนบเอกสาร Credit Note (อัปโหลดเข้า SharePoint)</label>
+        <input type="file" id="cnFileInput" accept=".pdf,.jpg,.jpeg,.png" onchange="handleCnFileChange(this)" />
+        <div class="upload-hint">รองรับไฟล์ PDF, JPG, PNG ขนาดไม่เกิน 10 MB (หากยังไม่ออกเอกสาร สามารถมาอัปโหลดภายหลังได้)</div>
+        <div id="cnFilePreview" class="file-preview-row" style="display:none;">
+          <span id="cnFilePreviewName" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+          <button type="button" class="btn-mini danger" onclick="clearCnFile()">ลบไฟล์</button>
+        </div>
+        <div id="cnExistingInfo" class="upload-existing" style="display:none;"></div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="supplierRemarkInput" id="supplierRemarkLabel">Supplier Note (หมายเหตุเพิ่มเติม)</label>
+        <textarea id="supplierRemarkInput" class="modal-textarea" placeholder="ระบุเลขที่เอกสาร Credit Note, วันที่จัดส่งอะไหล่ทดแทน หรือเหตุผลประกอบ..."></textarea>
+      </div>
+
+      <div class="error-msg" id="reviewModalError" style="text-align:left; margin-top:8px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" onclick="closeReviewModal()">ยกเลิก</button>
+        <button type="button" class="btn-save-note" id="saveReviewBtn" onclick="submitSupplierReview()">ยืนยันผลการพิจารณา</button>
       </div>
     </div>
   </div>
@@ -386,7 +599,7 @@
     }
     function safeClear() {
       Object.keys(_memStore).forEach(k => delete _memStore[k]);
-      try { safeClear(); } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
     }
 
     // ==========================================
@@ -396,12 +609,30 @@
     const D365_JOB_BASE = "https://osgreatwall.crm5.dynamics.com/main.aspx?appid=50b58f06-2c4b-4c1b-974b-2c2629534dcb&pagetype=entityrecord&etn=mcs_serviceproxy&id=";
     const D365_NOTE_BASE = "https://osgreatwall.crm5.dynamics.com/main.aspx?appid=50b58f06-2c4b-4c1b-974b-2c2629534dcb&pagetype=entityrecord&etn=annotation&id=";
     const FILE_DOWNLOAD_FLOW_URL = "https://defaulte44e666ccaa74db8a603f27d017cf5.f8.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/20/workflows/f41bd52aa7494e0e8a95ac9a324a78d2/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=9puaWMBfdsCmb84iAKN655VndLu5bh4KxL782ZWFhpI";
+    const MAX_CN_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+    const SELF_SUPPLIER_NAME = "GWM HQ (ทำเอง)";
 
     let allRows = [];
+    let supplierList = [];
     let partRows = [{"ro": "SP-20260511639871", "code": "AC21B010011", "name": "DVR H6"}, {"ro": "SP-20260528651875", "code": "AC21B010011", "name": "DVR H6"}, {"ro": "SP-20260604656443", "code": "AC21B010013", "name": "FLOOR CARPET HAVAL H6"}, {"ro": "SP-20260615664514", "code": "AC22ES11047", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20260814708842", "code": "AC22ES11047", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20260814708848", "code": "AC23CM0001", "name": "DVR QHD"}, {"ro": "SP-20260814709149", "code": "AC23CM0001", "name": "DVR QHD"}, {"ro": "SP-20261118774861", "code": "AC23CM0001", "name": "DVR QHD"}, {"ro": "SP-20260615664557", "code": "AC23P030002", "name": "DVR GEN2"}, {"ro": "SP-20260706681734", "code": "AC25A010433", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20260706681656", "code": "AC25ES11050", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20260817710570", "code": "AC25ES11050", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20261114772002", "code": "AC25ES11050", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20261126780333", "code": "AC25ES11050", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20261127781098", "code": "AC25ES11050", "name": "AUTO LIFTGATE SENSOR"}, {"ro": "SP-20261105766277", "code": "AC26A010434-R", "name": "Shock Right"}, {"ro": "SP-20261124778646", "code": "AC26CM006", "name": "DVR Front"}, {"ro": "SP-20261031763251", "code": "AC26CM007", "name": "DVR Rear"}, {"ro": "SP-20261118775195", "code": "AC26CM007", "name": "DVR Rear"}, {"ro": "SP-20260307604714", "code": "GJFJ00300P1-TK3", "name": "TANK300 Front Bumper"}, {"ro": "SP-20260307604714", "code": "GJFJ00300P2-TK3", "name": "Grille"}, {"ro": "SP-20260307604714", "code": "GJFJ00300P3-TK3", "name": "Rear Bumper"}, {"ro": "SP-20260307604714", "code": "GJFJ00300P4-TK3", "name": "Engine Hood"}, {"ro": "SP-20260307604714", "code": "GJFJ00300P5-TK3", "name": "Fender Flares"}, {"ro": "SP-20260129582798", "code": "GJFJ00301P-TK3", "name": "TANK300 Side Ladder"}];
     let partMapByRo = buildPartMap(partRows);
-    // ค่าเริ่มต้น: เรียงตาม Billing Date จากใหม่ไปเก่า
     let sortState = { key: "billingDate", dir: "desc" };
+
+    // Role Helpers
+    function getUserRole() {
+      return (safeGet("ac_role") || "").trim().toUpperCase();
+    }
+    function isAdmin() {
+      return getUserRole() === "ADMIN";
+    }
+    function isSupplier() {
+      return getUserRole() === "SUPPLIER";
+    }
+    function getColSpan() {
+      if (isSupplier()) return 8;
+      if (isAdmin()) return 12;
+      return 11;
+    }
 
     function buildPartMap(items) {
       const map = {};
@@ -440,7 +671,6 @@
       return list;
     }
 
-    // RFC-4180 CSV parser for optional part data / part CSV
     function UtilitiesParseCsv(text) {
       const rows = [];
       let row = [];
@@ -472,7 +702,7 @@
 
     function formatPartCell(ro) {
       const parts = getPartsForRo(ro);
-      if (!parts.length) return "";
+      if (!parts.length) return `<span style="color:#9CA3AF;">-</span>`;
       return parts.map(p => escapeHtml(p)).join("<br>");
     }
 
@@ -485,6 +715,14 @@
         .replace(/'/g, "&#39;");
     }
 
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       const token = safeGet("ac_token");
       if (token) {
@@ -493,6 +731,9 @@
       }
     });
 
+    // ==========================================
+    // LOGIN / LOGOUT
+    // ==========================================
     async function handleLoginSubmit(e) {
       if (e && e.preventDefault) e.preventDefault();
       const btn = document.getElementById("loginBtn");
@@ -551,8 +792,111 @@
       document.getElementById("loginView").style.display = "none";
       document.getElementById("dashboardView").classList.add("active");
       const store = safeGet("ac_store") || "-";
-      const role = safeGet("ac_role") || "";
-      document.getElementById("storeBadge").textContent = `${role === "ADMIN" ? "HQ Admin" : "Partner"}: ${store}`;
+      const role = getUserRole();
+      let roleLabel = "Partner";
+      if (role === "ADMIN") roleLabel = "HQ Admin";
+      else if (role === "SUPPLIER") roleLabel = "Supplier";
+      document.getElementById("storeBadge").textContent = `${roleLabel}: ${store}`;
+
+      // Configure KPI labels, Search placeholder, Filters & Table Header for role
+      setupRoleLayout();
+    }
+
+    function setupRoleLayout() {
+      const kpiL1 = document.getElementById("kpiLabel1");
+      const kpiL2 = document.getElementById("kpiLabel2");
+      const kpiL3 = document.getElementById("kpiLabel3");
+      const kpiL4 = document.getElementById("kpiLabel4");
+      const kpiV2 = document.getElementById("kpiVal2");
+      const kpiV3 = document.getElementById("kpiVal3");
+      const searchInput = document.getElementById("searchInput");
+      const statusFilter = document.getElementById("statusFilter");
+      const storeFilter = document.getElementById("storeFilter");
+      const adminRespFilter = document.getElementById("adminResponseFilter");
+      const supFilter = document.getElementById("supplierStatusFilter");
+      const thead = document.getElementById("tableHead");
+
+      kpiV2.classList.remove("text-green", "text-red");
+      kpiV3.classList.remove("text-green", "text-red");
+
+      if (isSupplier()) {
+        sortState = { key: "supplierReview", dir: "asc" };
+        kpiL1.textContent = "รอตรวจสอบ (Pending)";
+        kpiL2.textContent = "อนุมัติแล้ว (Approved)";
+        kpiL3.textContent = "ไม่อนุมัติ (Rejected)";
+        kpiL4.textContent = "รายการที่ได้รับทั้งหมด";
+        kpiV2.classList.add("text-green");
+        kpiV3.classList.add("text-red");
+
+        searchInput.placeholder = "ค้นหา Repair Order, VIN, อะไหล่, หรืออาการเสีย...";
+        statusFilter.style.display = "none";
+        storeFilter.style.display = "none";
+        adminRespFilter.style.display = "none";
+        supFilter.style.display = "inline-block";
+        supFilter.innerHTML = `
+          <option value="">ทุกสถานะการรีวิว</option>
+          <option value="PENDING">รอตรวจสอบ (Pending)</option>
+          <option value="APPROVED">อนุมัติแล้ว (Approved)</option>
+          <option value="REJECTED">ไม่อนุมัติ (Rejected)</option>
+        `;
+
+        thead.innerHTML = `
+          <tr>
+            <th class="sortable" data-sort="ro" onclick="handleSort('ro')">Repair Order <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="part" onclick="handleSort('part')">Part Number / Part Name <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="vin" onclick="handleSort('vin')">VIN Code <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="deliveryDate" onclick="handleSort('deliveryDate')">Delivery Date <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="customerDesc" onclick="handleSort('customerDesc')">Customer Description <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="attachments" onclick="handleSort('attachments')">Attachments (ไฟล์แนบ) <span class="sort-icon">⇅</span></th>
+            <th>Admin Note</th>
+            <th class="sortable" data-sort="supplierReview" onclick="handleSort('supplierReview')">Review / Decision <span class="sort-icon">⇅</span></th>
+          </tr>
+        `;
+      } else {
+        sortState = { key: "billingDate", dir: "desc" };
+        kpiL1.textContent = "รายการเคลมค้างทั้งหมด";
+        kpiL2.textContent = "Unconfirmed";
+        kpiL3.textContent = "To be dispatched";
+        kpiL4.textContent = "Quality inspection / อื่นๆ";
+
+        searchInput.placeholder = "ค้นหา Repair Order, VIN, อะไหล่, หรือชื่อสาขา...";
+        statusFilter.style.display = "inline-block";
+        adminRespFilter.style.display = "inline-block";
+
+        if (isAdmin()) {
+          supFilter.style.display = "inline-block";
+          supFilter.innerHTML = `
+            <option value="">สถานะ Supplier ทั้งหมด</option>
+            <option value="UNASSIGNED">ยังไม่ส่งให้ Supplier</option>
+            <option value="PENDING">รอ Supplier ตรวจสอบ</option>
+            <option value="APPROVED">Supplier อนุมัติแล้ว</option>
+            <option value="REJECTED">Supplier ไม่อนุมัติ</option>
+          `;
+        } else {
+          supFilter.style.display = "none";
+        }
+
+        const adminSupCol = isAdmin()
+          ? `<th class="sortable" data-sort="supplierReview" onclick="handleSort('supplierReview')">Supplier Review <span class="sort-icon">⇅</span></th>`
+          : "";
+
+        thead.innerHTML = `
+          <tr>
+            <th class="sortable" data-sort="ro" onclick="handleSort('ro')">Repair Order (เปิด Job) <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="part" onclick="handleSort('part')">Part Number / Part Name <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="status" onclick="handleSort('status')">Status <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="store" onclick="handleSort('store')">Store Name <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="vin" onclick="handleSort('vin')">VIN Code <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="billingDate" onclick="handleSort('billingDate')">Billing Date <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="deliveryDate" onclick="handleSort('deliveryDate')">Delivery Date <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="customerDesc" onclick="handleSort('customerDesc')">Customer Description <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="attachments" onclick="handleSort('attachments')">Attachments (ไฟล์แนบ) <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="note" onclick="handleSort('note')">Note <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="adminResponse" onclick="handleSort('adminResponse')">Admin Response <span class="sort-icon">⇅</span></th>
+            ${adminSupCol}
+          </tr>
+        `;
+      }
     }
 
     async function logout() {
@@ -568,9 +912,12 @@
       location.reload();
     }
 
+    // ==========================================
+    // LOAD DATA
+    // ==========================================
     async function loadData() {
       const tbody = document.getElementById("tableBody");
-      tbody.innerHTML = `<tr><td colspan="10" class="loading-box">กำลังดึงข้อมูลจากระบบ...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${getColSpan()}" class="loading-box">กำลังดึงข้อมูลจากระบบ...</td></tr>`;
 
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
@@ -589,11 +936,14 @@
           return;
         }
         if (result.status !== "success") {
-          tbody.innerHTML = `<tr><td colspan="10" class="loading-box" style="color:#E61F18;">เกิดข้อผิดพลาด: ${result.message}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="${getColSpan()}" class="loading-box" style="color:#E61F18;">เกิดข้อผิดพลาด: ${escapeHtml(result.message)}</td></tr>`;
           return;
         }
 
         allRows = result.data || [];
+        if (Array.isArray(result.suppliers)) {
+          supplierList = result.suppliers;
+        }
         if (Array.isArray(result.partData)) {
           partRows = result.partData;
           partMapByRo = buildPartMap(partRows);
@@ -605,7 +955,7 @@
         updateSortIndicators();
         renderTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="10" class="loading-box" style="color:#E61F18;">ไม่สามารถดึงข้อมูลได้ กรุณาลองใหม่</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${getColSpan()}" class="loading-box" style="color:#E61F18;">ไม่สามารถดึงข้อมูลได้ กรุณาลองใหม่</td></tr>`;
       }
     }
 
@@ -614,15 +964,21 @@
     }
 
     function populateFilters() {
+      if (isSupplier()) return;
+
       const statuses = [...new Set(allRows.map(r => getVal(r, "Working hour[Repair_Status]", "Repair_Status")).filter(Boolean))].sort();
       const statusSel = document.getElementById("statusFilter");
-      statusSel.innerHTML = `<option value="">ทุกสถานะ (All Status)</option>` + statuses.map(s => `<option value="${s}">${s}</option>`).join("");
+      const prevSt = statusSel.value;
+      statusSel.innerHTML = `<option value="">ทุกสถานะ (All Status)</option>` + statuses.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      statusSel.value = prevSt;
 
       const stores = [...new Set(allRows.map(r => getVal(r, "Working hour[Store_Name]", "Store_Name")).filter(Boolean))].sort();
       const storeSel = document.getElementById("storeFilter");
+      const prevStore = storeSel.value;
       if (stores.length > 1) {
         storeSel.style.display = "inline-block";
-        storeSel.innerHTML = `<option value="">ทุกสาขา (All Stores)</option>` + stores.map(s => `<option value="${s}">${s}</option>`).join("");
+        storeSel.innerHTML = `<option value="">ทุกสาขา (All Stores)</option>` + stores.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+        storeSel.value = prevStore;
       } else {
         storeSel.style.display = "none";
       }
@@ -642,6 +998,7 @@
     function updateSortIndicators() {
       document.querySelectorAll("th.sortable").forEach(th => {
         const icon = th.querySelector(".sort-icon");
+        if (!icon) return;
         if (th.dataset.sort === sortState.key) {
           th.classList.add("active");
           icon.textContent = sortState.dir === "asc" ? "▲" : "▼";
@@ -674,6 +1031,18 @@
           return raw ? raw.split(" | ").filter(Boolean).length : 0;
         }
         case "note": return String(getVal(row, "Working hour[Note_Text]", "Note_Text")).toLowerCase();
+        case "adminResponse": {
+          const ar = row._adminResponse;
+          if (!ar) return 1;
+          const rank = { REJECTED: 2, APPROVED: 3 };
+          return rank[ar.status] || 4;
+        }
+        case "supplierReview": {
+          const rev = row._supplierReview;
+          if (!rev) return 9;
+          const rank = { PENDING: 1, APPROVED: 2, REJECTED: 3 };
+          return rank[rev.status] || 5;
+        }
         default: return "";
       }
     }
@@ -681,7 +1050,7 @@
     function formatDate(isoStr) {
       if (!isoStr) return "-";
       const d = new Date(isoStr);
-      if (isNaN(d)) return isoStr;
+      if (isNaN(d)) return escapeHtml(isoStr);
       return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" });
     }
 
@@ -691,7 +1060,7 @@
       if (s.includes("unconfirmed")) cls = "st-unconfirmed";
       else if (s.includes("dispatched")) cls = "st-dispatch";
       else if (s.includes("quality")) cls = "st-qc";
-      return `<span class="status-badge ${cls}">${status || "-"}</span>`;
+      return `<span class="status-badge ${cls}">${escapeHtml(status || "-")}</span>`;
     }
 
     function formatCustomerDescription(rawDesc) {
@@ -699,7 +1068,7 @@
       const lines = String(rawDesc).split(" | ").map(part => {
         const htmlWithBreaks = String(part).replace(/<\/p>|<br\s*\/?>|<\/div>/gi, "\n");
         const doc = new DOMParser().parseFromString(htmlWithBreaks, "text/html");
-        return (doc.body.textContent || "").split("\n").map(l => l.trim()).filter(Boolean).join("<br>");
+        return (doc.body.textContent || "").split("\n").map(l => l.trim()).filter(Boolean).map(escapeHtml).join("<br>");
       }).filter(Boolean);
       return lines.length ? lines.join("<br>") : `<span style="color:#9CA3AF;">-</span>`;
     }
@@ -716,7 +1085,7 @@
         const url = FILE_DOWNLOAD_FLOW_URL
           ? `${FILE_DOWNLOAD_FLOW_URL}&id=${encodeURIComponent(cleanId)}`
           : `${D365_NOTE_BASE}${encodeURIComponent(cleanId)}`;
-        return `<a class="attach-chip" href="${url}" target="_blank" title="เปิดไฟล์ ${cleanName}">${icon} ${cleanName}</a>`;
+        return `<a class="attach-chip" href="${url}" target="_blank" title="เปิดไฟล์ ${escapeHtml(cleanName)}">${icon} ${escapeHtml(cleanName)}</a>`;
       }).filter(Boolean);
 
       return items.length ? `<div class="attach-list">${items.join("")}</div>` : "-";
@@ -727,27 +1096,201 @@
       const lines = String(rawNote).split(" | ").map(noteHtml => {
         const htmlWithBreaks = noteHtml.replace(/<\/p>|<br\s*\/?>|<\/div>/gi, "\n");
         const doc = new DOMParser().parseFromString(htmlWithBreaks, "text/html");
-        return (doc.body.textContent || "").split("\n").map(l => l.trim()).filter(Boolean).join("<br>");
+        return (doc.body.textContent || "").split("\n").map(l => l.trim()).filter(Boolean).map(escapeHtml).join("<br>");
       }).filter(Boolean);
       return lines.length ? lines.map(l => `• ${l}`).join("<br>") : "-";
     }
 
+    function renderAdminResponseCell(ar) {
+      if (!ar) {
+        return `
+          <div class="sup-cell-wrap" style="min-width:170px;">
+            <span class="sup-badge sup-unanswered">⚪ รอ Admin ตอบ</span>
+          </div>
+        `;
+      }
+
+      const badgeHtml = ar.status === "APPROVED"
+        ? `<span class="sup-badge sup-approved">🟢 Approved</span>`
+        : `<span class="sup-badge sup-rejected">🔴 Rejected</span>`;
+
+      const noteHtml = ar.noteText
+        ? `<div class="sup-remark-box">${escapeHtml(ar.noteText)}</div>`
+        : "";
+
+      const metaParts = [];
+      if (ar.adminUser) metaParts.push("โดย: " + escapeHtml(ar.adminUser));
+      if (ar.updatedAt) metaParts.push(escapeHtml(ar.updatedAt));
+      const metaHtml = metaParts.length
+        ? `<div class="sup-meta-text" style="font-size:11px;">${metaParts.join(" • ")}</div>`
+        : "";
+
+      return `
+        <div class="sup-cell-wrap" style="min-width:190px; max-width:260px;">
+          ${badgeHtml}
+          ${noteHtml}
+          ${metaHtml}
+        </div>
+      `;
+    }
+
+    function renderAdminSupplierCell(guid, ro, store, rev) {
+      if (!guid) return `<span style="color:#9CA3AF;">-</span>`;
+
+      if (!rev) {
+        return `
+          <div class="sup-cell-wrap">
+            <button type="button" class="btn-send-sup"
+              data-guid="${escapeHtml(guid)}"
+              data-ro="${escapeHtml(ro)}"
+              data-store="${escapeHtml(store)}"
+              onclick="openAssignModalFromBtn(this)">📤 Send to Supplier</button>
+          </div>
+        `;
+      }
+
+      let badgeHtml = "";
+      if (rev.status === "APPROVED") {
+        badgeHtml = `<span class="sup-badge sup-approved">🟢 Approved • ${escapeHtml(rev.supplierName)}</span>`;
+      } else if (rev.status === "REJECTED") {
+        badgeHtml = `<span class="sup-badge sup-rejected">🔴 Rejected • ${escapeHtml(rev.supplierName)}</span>`;
+      } else {
+        badgeHtml = `<span class="sup-badge sup-pending">🟡 Pending • ${escapeHtml(rev.supplierName)}</span>`;
+      }
+
+      const adminNoteHtml = rev.adminNote
+        ? `<div class="sup-meta-text"><strong>Admin:</strong> ${escapeHtml(rev.adminNote)}</div>`
+        : "";
+
+      const supRemarkHtml = rev.supplierRemark
+        ? `<div class="sup-remark-box"><strong>Supplier Note:</strong><br>${escapeHtml(rev.supplierRemark)}</div>`
+        : "";
+
+      let cnHtml = "";
+      if (rev.creditNoteUrl) {
+        cnHtml = `<a class="cn-chip" href="${escapeHtml(rev.creditNoteUrl)}" target="_blank" title="${escapeHtml(rev.creditNoteFileName || 'Credit Note')}">📄 ${escapeHtml(rev.creditNoteFileName || "Credit Note")}</a>`;
+      } else if (rev.creditNoteFileName) {
+        cnHtml = `<div class="sup-meta-text">📄 CN: ${escapeHtml(rev.creditNoteFileName)}</div>`;
+      }
+
+      const timeHtml = rev.reviewedAt
+        ? `<div class="sup-meta-text" style="font-size:11px;">ตอบเมื่อ: ${escapeHtml(rev.reviewedAt)}</div>`
+        : (rev.assignedAt ? `<div class="sup-meta-text" style="font-size:11px;">ส่งเมื่อ: ${escapeHtml(rev.assignedAt)}</div>` : "");
+
+      const isSelfAssigned = String(rev.supplierName || "").trim() === SELF_SUPPLIER_NAME;
+      const reviewBtnClass = isSelfAssigned ? "btn-review-primary" : "btn-mini";
+      const actionsHtml = rev.status === "PENDING"
+        ? `
+          <div class="sup-actions-row">
+            <button type="button" class="${reviewBtnClass}" data-guid="${escapeHtml(guid)}" data-ro="${escapeHtml(ro)}" onclick="openReviewModalFromBtn(this)">✓ Review / อนุมัติ</button>
+            <button type="button" class="btn-mini" data-guid="${escapeHtml(guid)}" data-ro="${escapeHtml(ro)}" data-store="${escapeHtml(store)}" onclick="openAssignModalFromBtn(this)">แก้ไข</button>
+            <button type="button" class="btn-mini danger" data-guid="${escapeHtml(guid)}" data-ro="${escapeHtml(ro)}" onclick="cancelSupplierFromBtn(this)">ยกเลิก</button>
+          </div>
+        `
+        : `
+          <div class="sup-actions-row">
+            <button type="button" class="btn-mini" data-guid="${escapeHtml(guid)}" data-ro="${escapeHtml(ro)}" onclick="openReviewModalFromBtn(this)">${rev.status === "APPROVED" ? "แก้ไข / อัปโหลด CN" : "แก้ไขผล"}</button>
+            <button type="button" class="btn-mini" data-guid="${escapeHtml(guid)}" data-ro="${escapeHtml(ro)}" data-store="${escapeHtml(store)}" onclick="openAssignModalFromBtn(this)">ส่งใหม่</button>
+          </div>
+        `;
+
+      return `
+        <div class="sup-cell-wrap">
+          ${badgeHtml}
+          ${adminNoteHtml}
+          ${supRemarkHtml}
+          ${cnHtml}
+          ${timeHtml}
+          ${actionsHtml}
+        </div>
+      `;
+    }
+
+    function renderSupplierDecisionCell(guid, ro, rev) {
+      if (!rev) return `<span style="color:#9CA3AF;">-</span>`;
+
+      let badgeHtml = "";
+      if (rev.status === "APPROVED") {
+        badgeHtml = `<span class="sup-badge sup-approved">🟢 อนุมัติแล้ว (Approved)</span>`;
+      } else if (rev.status === "REJECTED") {
+        badgeHtml = `<span class="sup-badge sup-rejected">🔴 ไม่อนุมัติ (Rejected)</span>`;
+      } else {
+        badgeHtml = `<span class="sup-badge sup-pending">🟡 รอตรวจสอบ (Pending)</span>`;
+      }
+
+      const remarkHtml = rev.supplierRemark
+        ? `<div class="sup-remark-box"><strong>Supplier Note:</strong><br>${escapeHtml(rev.supplierRemark)}</div>`
+        : "";
+
+      let cnHtml = "";
+      if (rev.creditNoteFileName) {
+        cnHtml = `<div class="sup-meta-text" style="color:#065F46;">📄 Credit Note: ${escapeHtml(rev.creditNoteFileName)}</div>`;
+      }
+
+      const timeHtml = rev.reviewedAt
+        ? `<div class="sup-meta-text" style="font-size:11px;">บันทึกเมื่อ: ${escapeHtml(rev.reviewedAt)}</div>`
+        : "";
+
+      const actionBtnHtml = rev.status === "PENDING"
+        ? `<button type="button" class="btn-review-primary" data-guid="${escapeHtml(guid)}" data-ro="${escapeHtml(ro)}" onclick="openReviewModalFromBtn(this)">✓ Review / อนุมัติ</button>`
+        : `<button type="button" class="btn-mini" data-guid="${escapeHtml(guid)}" data-ro="${escapeHtml(ro)}" onclick="openReviewModalFromBtn(this)">${rev.status === "APPROVED" ? "แก้ไข / อัปโหลด CN" : "แก้ไขผลการพิจารณา"}</button>`;
+
+      return `
+        <div class="sup-cell-wrap">
+          ${badgeHtml}
+          ${remarkHtml}
+          ${cnHtml}
+          ${timeHtml}
+          <div class="sup-actions-row">${actionBtnHtml}</div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // RENDER TABLE
+    // ==========================================
     function renderTable() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const stFilter = document.getElementById("statusFilter").value;
       const storeFilter = document.getElementById("storeFilter").value;
+      const adminRespFilter = document.getElementById("adminResponseFilter").value;
+      const supStatusFilter = document.getElementById("supplierStatusFilter").value;
 
       const filtered = allRows.filter(row => {
-        const ro = String(getVal(row, "Working hour[Repair_Order]", "Repair_Order")).toLowerCase();
+        const roRaw = getVal(row, "Working hour[Repair_Order]", "Repair_Order");
+        const ro = String(roRaw).toLowerCase();
         const vin = String(getVal(row, "Working hour[VIN_Code]", "VIN_Code")).toLowerCase();
         const store = String(getVal(row, "Working hour[Store_Name]", "Store_Name"));
         const status = String(getVal(row, "Working hour[Repair_Status]", "Repair_Status"));
+        const rev = row._supplierReview;
 
-        if (stFilter && status !== stFilter) return false;
-        if (storeFilter && store !== storeFilter) return false;
-        const partText = getPartsForRo(getVal(row, "Working hour[Repair_Order]", "Repair_Order")).join(" ").toLowerCase();
+        if (!isSupplier()) {
+          if (stFilter && status !== stFilter) return false;
+          if (storeFilter && store !== storeFilter) return false;
+          if (adminRespFilter) {
+            const ar = row._adminResponse;
+            if (adminRespFilter === "UNANSWERED") {
+              if (ar) return false;
+            } else {
+              if (!ar || ar.status !== adminRespFilter) return false;
+            }
+          }
+        }
+
+        if ((isAdmin() || isSupplier()) && supStatusFilter) {
+          if (supStatusFilter === "UNASSIGNED") {
+            if (rev) return false;
+          } else {
+            if (!rev || rev.status !== supStatusFilter) return false;
+          }
+        }
+
+        const partText = getPartsForRo(roRaw).join(" ").toLowerCase();
         const customerDesc = String(getVal(row, "Working hour[Customer_Description]", "Customer_Description")).toLowerCase();
-        if (q && !ro.includes(q) && !vin.includes(q) && !store.toLowerCase().includes(q) && !partText.includes(q) && !customerDesc.includes(q)) return false;
+        const supName = rev ? String(rev.supplierName || "").toLowerCase() : "";
+        if (q && !ro.includes(q) && !vin.includes(q) && !store.toLowerCase().includes(q) && !partText.includes(q) && !customerDesc.includes(q) && !supName.includes(q)) {
+          return false;
+        }
         return true;
       });
 
@@ -764,17 +1307,58 @@
       });
 
       // Update KPIs
-      document.getElementById("kpiTotal").textContent = filtered.length;
-      document.getElementById("kpiUnconfirmed").textContent = filtered.filter(r => getVal(r, "Working hour[Repair_Status]", "Repair_Status") === "unconfirmed").length;
-      document.getElementById("kpiDispatched").textContent = filtered.filter(r => getVal(r, "Working hour[Repair_Status]", "Repair_Status") === "To be dispatched").length;
-      document.getElementById("kpiOther").textContent = filtered.filter(r => !["unconfirmed", "To be dispatched"].includes(getVal(r, "Working hour[Repair_Status]", "Repair_Status"))).length;
+      if (isSupplier()) {
+        document.getElementById("kpiVal1").textContent = filtered.filter(r => r._supplierReview && r._supplierReview.status === "PENDING").length;
+        document.getElementById("kpiVal2").textContent = filtered.filter(r => r._supplierReview && r._supplierReview.status === "APPROVED").length;
+        document.getElementById("kpiVal3").textContent = filtered.filter(r => r._supplierReview && r._supplierReview.status === "REJECTED").length;
+        document.getElementById("kpiVal4").textContent = filtered.length;
+      } else {
+        document.getElementById("kpiVal1").textContent = filtered.length;
+        document.getElementById("kpiVal2").textContent = filtered.filter(r => getVal(r, "Working hour[Repair_Status]", "Repair_Status") === "unconfirmed").length;
+        document.getElementById("kpiVal3").textContent = filtered.filter(r => getVal(r, "Working hour[Repair_Status]", "Repair_Status") === "To be dispatched").length;
+        document.getElementById("kpiVal4").textContent = filtered.filter(r => !["unconfirmed", "To be dispatched"].includes(getVal(r, "Working hour[Repair_Status]", "Repair_Status"))).length;
+      }
 
       const tbody = document.getElementById("tableBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="loading-box">ไม่พบข้อมูลที่ตรงกับเงื่อนไข</td></tr>`;
+        const emptyMsg = isSupplier() ? "ยังไม่มีรายการเคลมที่ส่งมาให้ตรวจสอบ" : "ไม่พบข้อมูลที่ตรงกับเงื่อนไข";
+        tbody.innerHTML = `<tr><td colspan="${getColSpan()}" class="loading-box">${emptyMsg}</td></tr>`;
         return;
       }
 
+      if (isSupplier()) {
+        tbody.innerHTML = filtered.map(row => {
+          const guid = getVal(row, "Working hour[GUID]", "GUID");
+          const ro = getVal(row, "Working hour[Repair_Order]", "Repair_Order");
+          const vin = getVal(row, "Working hour[VIN_Code]", "VIN_Code");
+          const deliveryDate = getVal(row, "New car delivery_New[Date of Delivery]", "Date of Delivery");
+          const attachments = getVal(row, "Working hour[Attachment_Files]", "Attachment_Files");
+          const rev = row._supplierReview;
+
+          const adminNoteHtml = (rev && rev.adminNote)
+            ? `<div style="white-space:pre-line; word-break:break-word;">${escapeHtml(rev.adminNote)}</div>`
+            : `<span style="color:#9CA3AF;">-</span>`;
+          const assignedTimeHtml = (rev && rev.assignedAt)
+            ? `<div class="sup-meta-text" style="font-size:11px; margin-top:4px;">ส่งเมื่อ: ${escapeHtml(rev.assignedAt)}</div>`
+            : "";
+
+          return `
+            <tr>
+              <td><span class="ro-plain">${escapeHtml(ro || "-")}</span></td>
+              <td style="white-space:pre-line;">${formatPartCell(ro)}</td>
+              <td style="font-family:monospace;">${escapeHtml(vin || "-")}</td>
+              <td style="white-space:nowrap;">${formatDate(deliveryDate)}</td>
+              <td style="min-width:200px; max-width:300px; white-space:pre-line; word-break:break-word;">${formatCustomerDescription(getVal(row, "Working hour[Customer_Description]", "Customer_Description"))}</td>
+              <td>${formatAttachments(attachments)}</td>
+              <td style="min-width:160px; max-width:240px;">${adminNoteHtml}${assignedTimeHtml}</td>
+              <td>${renderSupplierDecisionCell(guid, ro, rev)}</td>
+            </tr>
+          `;
+        }).join("");
+        return;
+      }
+
+      // ADMIN & PARTNER
       tbody.innerHTML = filtered.map(row => {
         const guid = getVal(row, "Working hour[GUID]", "GUID");
         const ro = getVal(row, "Working hour[Repair_Order]", "Repair_Order");
@@ -789,16 +1373,20 @@
         const jobUrl = guid ? `${D365_JOB_BASE}${encodeURIComponent(guid)}` : "#";
 
         const addNoteBtnHtml = (isAdmin() && guid)
-          ? `<button type="button" class="btn-add-note" data-guid="${escapeHtml(guid)}" data-ro="${escapeHtml(ro)}" data-store="${escapeHtml(store)}" onclick="openNoteModalFromBtn(this)">+ Add Note</button>`
+          ? `<button type="button" class="btn-add-note" data-guid="${escapeHtml(guid)}" data-ro="${escapeHtml(ro)}" data-store="${escapeHtml(store)}" onclick="openNoteModalFromBtn(this)">Approve</button>`
+          : "";
+
+        const adminSupCellHtml = isAdmin()
+          ? `<td>${renderAdminSupplierCell(guid, ro, store, row._supplierReview)}</td>`
           : "";
 
         return `
           <tr>
-            <td><a class="ro-link" href="${jobUrl}" target="_blank">${ro || "-"} ↗</a></td>
+            <td><a class="ro-link" href="${jobUrl}" target="_blank">${escapeHtml(ro || "-")} ↗</a></td>
             <td style="white-space:pre-line;">${formatPartCell(ro)}</td>
             <td>${formatStatusBadge(status)}</td>
-            <td>${store || "-"}</td>
-            <td style="font-family:monospace;">${vin || "-"}</td>
+            <td>${escapeHtml(store || "-")}</td>
+            <td style="font-family:monospace;">${escapeHtml(vin || "-")}</td>
             <td style="white-space:nowrap;">${formatDate(billingDate)}</td>
             <td style="white-space:nowrap;">${formatDate(deliveryDate)}</td>
             <td style="min-width:200px; max-width:300px; white-space:pre-line; word-break:break-word;">${formatCustomerDescription(getVal(row, "Working hour[Customer_Description]", "Customer_Description"))}</td>
@@ -809,27 +1397,18 @@
                 ${addNoteBtnHtml}
               </div>
             </td>
+            <td>${renderAdminResponseCell(row._adminResponse)}</td>
+            ${adminSupCellHtml}
           </tr>
         `;
       }).join("");
     }
 
     // ==========================================
-    // ADMIN ADD NOTE TO DATAVERSE
+    // ADMIN: APPROVE / REJECT & ADD NOTE TO DATAVERSE
     // ==========================================
     let currentNoteTarget = { guid: "", ro: "", store: "" };
-
-    function isAdmin() {
-      return (safeGet("ac_role") || "").trim().toUpperCase() === "ADMIN";
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toastMsg");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
-    }
+    let selectedAdminDecision = "";
 
     function openNoteModalFromBtn(btn) {
       if (!isAdmin()) return;
@@ -838,30 +1417,63 @@
         ro: btn.getAttribute("data-ro") || "-",
         store: btn.getAttribute("data-store") || "-"
       };
+      selectedAdminDecision = "";
       document.getElementById("modalRoText").textContent = currentNoteTarget.ro;
       document.getElementById("modalStoreText").textContent = currentNoteTarget.store;
       document.getElementById("noteInput").value = "";
       document.getElementById("noteModalError").textContent = "";
+      document.getElementById("adminCardApprove").classList.remove("selected-approve");
+      document.getElementById("adminCardReject").classList.remove("selected-reject");
+      document.getElementById("adminApprovePreview").style.display = "none";
+      document.getElementById("adminRejectNoteGroup").style.display = "none";
+      document.getElementById("saveNoteBtn").textContent = "ยืนยัน";
       document.getElementById("noteModal").classList.add("open");
-      setTimeout(() => document.getElementById("noteInput").focus(), 50);
+    }
+
+    function selectAdminDecision(dec) {
+      selectedAdminDecision = dec;
+      const cardApp = document.getElementById("adminCardApprove");
+      const cardRej = document.getElementById("adminCardReject");
+      const previewEl = document.getElementById("adminApprovePreview");
+      const noteGroup = document.getElementById("adminRejectNoteGroup");
+      const saveBtn = document.getElementById("saveNoteBtn");
+
+      cardApp.classList.toggle("selected-approve", dec === "APPROVED");
+      cardRej.classList.toggle("selected-reject", dec === "REJECTED");
+
+      if (dec === "APPROVED") {
+        previewEl.style.display = "block";
+        noteGroup.style.display = "none";
+        saveBtn.textContent = 'ยืนยันอนุมัติ ("อนุมัติ")';
+      } else {
+        previewEl.style.display = "none";
+        noteGroup.style.display = "block";
+        saveBtn.textContent = "บันทึก Reject & ส่ง Note";
+        setTimeout(() => document.getElementById("noteInput").focus(), 50);
+      }
+      document.getElementById("noteModalError").textContent = "";
     }
 
     function closeNoteModal() {
       document.getElementById("noteModal").classList.remove("open");
     }
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeNoteModal();
-    });
-
     async function submitNote() {
       if (!isAdmin()) return;
-      const noteText = document.getElementById("noteInput").value.trim();
       const errEl = document.getElementById("noteModalError");
       const btn = document.getElementById("saveNoteBtn");
 
-      if (!noteText) {
-        errEl.textContent = "กรุณากรอกข้อความ Note ก่อนบันทึก";
+      if (!selectedAdminDecision) {
+        errEl.textContent = "กรุณาเลือก Approve หรือ Reject ก่อนยืนยัน";
+        return;
+      }
+
+      const noteText = selectedAdminDecision === "APPROVED"
+        ? "อนุมัติ"
+        : document.getElementById("noteInput").value.trim();
+
+      if (selectedAdminDecision === "REJECTED" && !noteText) {
+        errEl.textContent = "กรุณากรอกข้อความ Note / เหตุผลที่ Reject ก่อนบันทึก";
         return;
       }
       if (!currentNoteTarget.guid) {
@@ -881,6 +1493,8 @@
             action: "addNote",
             token: safeGet("ac_token"),
             jobGuid: currentNoteTarget.guid,
+            repairOrder: currentNoteTarget.ro,
+            decision: selectedAdminDecision,
             noteText: noteText
           })
         });
@@ -896,8 +1510,7 @@
           return;
         }
 
-        // อัปเดตแสดงผล Note ใหม่บนหน้าจอทันที
-        const targetRow = allRows.find(r => String(getVal(r, "Working hour[GUID]", "GUID")).trim() === currentNoteTarget.guid);
+        const targetRow = allRows.find(r => String(getVal(r, "Working hour[GUID]", "GUID")).trim().toLowerCase() === currentNoteTarget.guid.toLowerCase());
         if (targetRow) {
           const prev = String(getVal(targetRow, "Working hour[Note_Text]", "Note_Text") || "").trim();
           const updated = prev ? `${prev} | ${noteText}` : noteText;
@@ -905,18 +1518,368 @@
           if (targetRow["Note_Text"] !== undefined || targetRow["Working hour[Note_Text]"] === undefined) {
             targetRow["Note_Text"] = updated;
           }
+          if (result.adminResponse) {
+            targetRow._adminResponse = result.adminResponse;
+          } else {
+            targetRow._adminResponse = {
+              jobGuid: currentNoteTarget.guid,
+              repairOrder: currentNoteTarget.ro,
+              status: selectedAdminDecision,
+              noteText: noteText,
+              adminUser: safeGet("ac_store") || "Admin",
+              updatedAt: "เมื่อสักครู่"
+            };
+          }
         }
 
         closeNoteModal();
         renderTable();
-        showToast(`บันทึก Note สำหรับ ${currentNoteTarget.ro} ลง Dataverse สำเร็จ`);
+        const label = selectedAdminDecision === "APPROVED" ? "อนุมัติ" : "Reject";
+        showToast(`บันทึก ${label} สำหรับ ${currentNoteTarget.ro} ลง Dataverse สำเร็จ`);
       } catch (err) {
         errEl.textContent = "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่";
       } finally {
         btn.disabled = false;
-        btn.textContent = "บันทึก Note";
+        btn.textContent = selectedAdminDecision === "APPROVED"
+          ? 'ยืนยันอนุมัติ ("อนุมัติ")'
+          : (selectedAdminDecision === "REJECTED" ? "บันทึก Reject & ส่ง Note" : "ยืนยัน");
       }
     }
+
+    // ==========================================
+    // ADMIN: ASSIGN / CANCEL SUPPLIER
+    // ==========================================
+    let currentAssignTarget = { guid: "", ro: "", store: "" };
+
+    function openAssignModalFromBtn(btn) {
+      if (!isAdmin()) return;
+      currentAssignTarget = {
+        guid: btn.getAttribute("data-guid") || "",
+        ro: btn.getAttribute("data-ro") || "-",
+        store: btn.getAttribute("data-store") || "-"
+      };
+
+      const targetRow = allRows.find(r => String(getVal(r, "Working hour[GUID]", "GUID")).trim().toLowerCase() === currentAssignTarget.guid.toLowerCase());
+      const existingRev = targetRow ? targetRow._supplierReview : null;
+
+      document.getElementById("assignRoText").textContent = currentAssignTarget.ro;
+      document.getElementById("assignStoreText").textContent = currentAssignTarget.store;
+      const parts = getPartsForRo(currentAssignTarget.ro);
+      document.getElementById("assignPartText").textContent = parts.length ? parts.join(", ") : "-";
+
+      const sel = document.getElementById("supplierSelect");
+      const hint = document.getElementById("noSupplierHint");
+      const mergedSuppliers = [SELF_SUPPLIER_NAME, ...supplierList.filter(s => s !== SELF_SUPPLIER_NAME)];
+      hint.style.display = supplierList.length ? "none" : "block";
+      sel.innerHTML = `<option value="">-- เลือกผู้รับผิดชอบ --</option>` +
+        mergedSuppliers.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+      if (existingRev) {
+        sel.value = existingRev.supplierName || "";
+        document.getElementById("adminNoteInput").value = existingRev.adminNote || "";
+      } else {
+        sel.value = "";
+        document.getElementById("adminNoteInput").value = "";
+      }
+
+      document.getElementById("assignModalError").textContent = "";
+      document.getElementById("assignModal").classList.add("open");
+    }
+
+    function closeAssignModal() {
+      document.getElementById("assignModal").classList.remove("open");
+    }
+
+    async function submitAssignSupplier() {
+      if (!isAdmin()) return;
+      const supplierName = document.getElementById("supplierSelect").value.trim();
+      const adminNote = document.getElementById("adminNoteInput").value.trim();
+      const errEl = document.getElementById("assignModalError");
+      const btn = document.getElementById("saveAssignBtn");
+
+      if (!supplierName) {
+        errEl.textContent = "กรุณาเลือก Supplier ก่อนส่งงาน";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "กำลังส่งงาน...";
+      errEl.textContent = "";
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "assignSupplier",
+            token: safeGet("ac_token"),
+            jobGuid: currentAssignTarget.guid,
+            repairOrder: currentAssignTarget.ro,
+            supplierName: supplierName,
+            adminNote: adminNote
+          })
+        });
+        const result = await res.json();
+
+        if (result.status === "unauthorized") {
+          alert(result.message);
+          logout();
+          return;
+        }
+        if (result.status !== "success") {
+          errEl.textContent = result.message || "ส่งงานไม่สำเร็จ";
+          return;
+        }
+
+        const targetRow = allRows.find(r => String(getVal(r, "Working hour[GUID]", "GUID")).trim().toLowerCase() === currentAssignTarget.guid.toLowerCase());
+        if (targetRow && result.review) {
+          targetRow._supplierReview = result.review;
+        }
+
+        closeAssignModal();
+        renderTable();
+        showToast(`ส่งงาน ${currentAssignTarget.ro} ให้ ${supplierName} เรียบร้อยแล้ว`);
+      } catch (err) {
+        errEl.textContent = "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ส่งงานให้ Supplier";
+      }
+    }
+
+    async function cancelSupplierFromBtn(btn) {
+      if (!isAdmin()) return;
+      const guid = btn.getAttribute("data-guid") || "";
+      const ro = btn.getAttribute("data-ro") || "-";
+      if (!guid) return;
+      if (!confirm(`ยืนยันยกเลิกการส่งงาน ${ro} ให้ Supplier?`)) return;
+
+      btn.disabled = true;
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "cancelSupplier",
+            token: safeGet("ac_token"),
+            jobGuid: guid
+          })
+        });
+        const result = await res.json();
+
+        if (result.status === "unauthorized") {
+          alert(result.message);
+          logout();
+          return;
+        }
+        if (result.status !== "success") {
+          alert(result.message || "ยกเลิกไม่สำเร็จ");
+          return;
+        }
+
+        const targetRow = allRows.find(r => String(getVal(r, "Working hour[GUID]", "GUID")).trim().toLowerCase() === guid.toLowerCase());
+        if (targetRow) {
+          delete targetRow._supplierReview;
+        }
+        renderTable();
+        showToast(`ยกเลิกการส่งงาน ${ro} แล้ว`);
+      } catch (err) {
+        alert("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ==========================================
+    // SUPPLIER: REVIEW DECISION & CREDIT NOTE UPLOAD
+    // ==========================================
+    let currentReviewTarget = { guid: "", ro: "" };
+    let selectedDecision = "";
+    let selectedCnFile = { name: "", base64: "" };
+
+    function openReviewModalFromBtn(btn) {
+      if (!isSupplier() && !isAdmin()) return;
+      const guid = btn.getAttribute("data-guid") || "";
+      const ro = btn.getAttribute("data-ro") || "-";
+      currentReviewTarget = { guid, ro };
+
+      const targetRow = allRows.find(r => String(getVal(r, "Working hour[GUID]", "GUID")).trim().toLowerCase() === guid.toLowerCase());
+      const rev = targetRow ? targetRow._supplierReview : null;
+
+      document.getElementById("reviewRoText").textContent = ro;
+      const parts = getPartsForRo(ro);
+      document.getElementById("reviewPartText").textContent = parts.length ? parts.join(", ") : "-";
+
+      const adminNoteRow = document.getElementById("reviewAdminNoteRow");
+      if (rev && rev.adminNote) {
+        adminNoteRow.style.display = "block";
+        document.getElementById("reviewAdminNoteText").textContent = rev.adminNote;
+      } else {
+        adminNoteRow.style.display = "none";
+      }
+
+      // Reset file input & state
+      clearCnFile();
+      selectedDecision = "";
+      document.getElementById("cardApprove").classList.remove("selected-approve");
+      document.getElementById("cardReject").classList.remove("selected-reject");
+      document.getElementById("cnUploadSection").style.display = "none";
+      document.getElementById("supplierRemarkInput").value = (rev && rev.supplierRemark) ? rev.supplierRemark : "";
+      document.getElementById("reviewModalError").textContent = "";
+
+      const existingInfo = document.getElementById("cnExistingInfo");
+      if (rev && rev.creditNoteFileName) {
+        existingInfo.style.display = "block";
+        existingInfo.textContent = `ไฟล์เดิมที่อัปโหลดไว้แล้ว: ${rev.creditNoteFileName} (เลือกไฟล์ใหม่หากต้องการแทนที่)`;
+      } else {
+        existingInfo.style.display = "none";
+        existingInfo.textContent = "";
+      }
+
+      if (rev && (rev.status === "APPROVED" || rev.status === "REJECTED")) {
+        selectDecision(rev.status);
+      }
+
+      document.getElementById("reviewModal").classList.add("open");
+    }
+
+    function closeReviewModal() {
+      document.getElementById("reviewModal").classList.remove("open");
+    }
+
+    function selectDecision(dec) {
+      selectedDecision = dec;
+      const cardApp = document.getElementById("cardApprove");
+      const cardRej = document.getElementById("cardReject");
+      const uploadSec = document.getElementById("cnUploadSection");
+      const remarkLabel = document.getElementById("supplierRemarkLabel");
+
+      cardApp.classList.toggle("selected-approve", dec === "APPROVED");
+      cardRej.classList.toggle("selected-reject", dec === "REJECTED");
+
+      if (dec === "APPROVED") {
+        uploadSec.style.display = "block";
+        remarkLabel.textContent = "Supplier Note (ไม่บังคับ)";
+      } else if (dec === "REJECTED") {
+        uploadSec.style.display = "none";
+        remarkLabel.textContent = "เหตุผลที่ไม่อนุมัติ / Supplier Note (บังคับกรอก) *";
+      }
+      document.getElementById("reviewModalError").textContent = "";
+    }
+
+    function handleCnFileChange(input) {
+      const errEl = document.getElementById("reviewModalError");
+      errEl.textContent = "";
+      const file = input.files && input.files[0];
+      if (!file) {
+        clearCnFile();
+        return;
+      }
+
+      if (file.size > MAX_CN_FILE_BYTES) {
+        errEl.textContent = "ขนาดไฟล์เกิน 10 MB กรุณาย่อขนาดไฟล์ก่อนอัปโหลด";
+        clearCnFile();
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const dataUrl = String(ev.target.result || "");
+        const commaIdx = dataUrl.indexOf(",");
+        const base64Str = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+        selectedCnFile = { name: file.name, base64: base64Str };
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        document.getElementById("cnFilePreviewName").textContent = `📎 ${file.name} (${sizeMb} MB)`;
+        document.getElementById("cnFilePreview").style.display = "flex";
+      };
+      reader.onerror = function() {
+        errEl.textContent = "ไม่สามารถอ่านไฟล์ที่เลือกได้";
+        clearCnFile();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCnFile() {
+      selectedCnFile = { name: "", base64: "" };
+      const input = document.getElementById("cnFileInput");
+      if (input) input.value = "";
+      const preview = document.getElementById("cnFilePreview");
+      if (preview) preview.style.display = "none";
+    }
+
+    async function submitSupplierReview() {
+      if (!isSupplier() && !isAdmin()) return;
+      const errEl = document.getElementById("reviewModalError");
+      const btn = document.getElementById("saveReviewBtn");
+      const remark = document.getElementById("supplierRemarkInput").value.trim();
+
+      if (!selectedDecision) {
+        errEl.textContent = "กรุณาเลือกผลการพิจารณา (อนุมัติ หรือ ไม่อนุมัติ)";
+        return;
+      }
+      if (selectedDecision === "REJECTED" && !remark) {
+        errEl.textContent = "กรุณาระบุเหตุผลที่ไม่อนุมัติในช่อง Supplier Note";
+        return;
+      }
+
+      const hasNewFile = (selectedDecision === "APPROVED" && selectedCnFile.name && selectedCnFile.base64);
+      btn.disabled = true;
+      btn.textContent = hasNewFile ? "กำลังอัปโหลด Credit Note และบันทึก..." : "กำลังบันทึกผลการพิจารณา...";
+      errEl.textContent = "";
+
+      try {
+        const payload = {
+          action: "submitSupplierReview",
+          token: safeGet("ac_token"),
+          jobGuid: currentReviewTarget.guid,
+          decision: selectedDecision,
+          remark: remark
+        };
+        if (hasNewFile) {
+          payload.fileName = selectedCnFile.name;
+          payload.fileContentBase64 = selectedCnFile.base64;
+        }
+
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.status === "unauthorized") {
+          alert(result.message);
+          logout();
+          return;
+        }
+        if (result.status !== "success") {
+          errEl.textContent = result.message || "บันทึกผลไม่สำเร็จ";
+          return;
+        }
+
+        const targetRow = allRows.find(r => String(getVal(r, "Working hour[GUID]", "GUID")).trim().toLowerCase() === currentReviewTarget.guid.toLowerCase());
+        if (targetRow && result.review) {
+          targetRow._supplierReview = result.review;
+        }
+
+        closeReviewModal();
+        renderTable();
+        showToast(`บันทึกผลการพิจารณาสำหรับ ${currentReviewTarget.ro} เรียบร้อยแล้ว`);
+      } catch (err) {
+        errEl.textContent = "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ยืนยันผลการพิจารณา";
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeNoteModal();
+        closeAssignModal();
+        closeReviewModal();
+      }
+    });
   </script>
 </body>
 </html>
