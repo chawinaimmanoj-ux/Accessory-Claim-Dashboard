@@ -415,7 +415,7 @@
         </div>
 
         <div class="toolbar">
-          <input type="text" id="searchInput" placeholder="ค้นหา Repair Order, VIN, อะไหล่, หรือชื่อสาขา..." oninput="renderTable()" />
+          <input type="text" id="searchInput" placeholder="ค้นหา Repair Order, PWA, VIN, อะไหล่, หรือชื่อสาขา..." oninput="renderTable()" />
           <select id="statusFilter" onchange="renderTable()">
             <option value="">ทุกสถานะ (All Status)</option>
           </select>
@@ -607,6 +607,7 @@
     // ==========================================
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw4pyuXSo3gh85VfmSM5L4nWgnPNlSTvH08VbzfI5cGwIgU-JqxVIq5mfPUpxR2t-HC3w/exec";
     const D365_JOB_BASE = "https://osgreatwall.crm5.dynamics.com/main.aspx?appid=50b58f06-2c4b-4c1b-974b-2c2629534dcb&pagetype=entityrecord&etn=mcs_serviceproxy&id=";
+    const D365_PREAUTH_BASE = "https://osgreatwall.crm5.dynamics.com/main.aspx?appid=50b58f06-2c4b-4c1b-974b-2c2629534dcb&pagetype=entityrecord&etn=mcs_preauth&id=";
     const D365_NOTE_BASE = "https://osgreatwall.crm5.dynamics.com/main.aspx?appid=50b58f06-2c4b-4c1b-974b-2c2629534dcb&pagetype=entityrecord&etn=annotation&id=";
     const FILE_DOWNLOAD_FLOW_URL = "https://defaulte44e666ccaa74db8a603f27d017cf5.f8.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/20/workflows/f41bd52aa7494e0e8a95ac9a324a78d2/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=9puaWMBfdsCmb84iAKN655VndLu5bh4KxL782ZWFhpI";
     const MAX_CN_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -629,9 +630,9 @@
       return getUserRole() === "SUPPLIER";
     }
     function getColSpan() {
-      if (isSupplier()) return 8;
-      if (isAdmin()) return 12;
-      return 11;
+      if (isSupplier()) return 9;
+      if (isAdmin()) return 13;
+      return 12;
     }
 
     function buildPartMap(items) {
@@ -828,7 +829,7 @@
         kpiV2.classList.add("text-green");
         kpiV3.classList.add("text-red");
 
-        searchInput.placeholder = "ค้นหา Repair Order, VIN, อะไหล่, หรืออาการเสีย...";
+        searchInput.placeholder = "ค้นหา Repair Order, PWA, VIN, อะไหล่, หรืออาการเสีย...";
         statusFilter.style.display = "none";
         storeFilter.style.display = "none";
         adminRespFilter.style.display = "none";
@@ -843,6 +844,7 @@
         thead.innerHTML = `
           <tr>
             <th class="sortable" data-sort="ro" onclick="handleSort('ro')">Repair Order <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="pwa" onclick="handleSort('pwa')">PWA Number <span class="sort-icon">⇅</span></th>
             <th class="sortable" data-sort="part" onclick="handleSort('part')">Part Number / Part Name <span class="sort-icon">⇅</span></th>
             <th class="sortable" data-sort="vin" onclick="handleSort('vin')">VIN Code <span class="sort-icon">⇅</span></th>
             <th class="sortable" data-sort="deliveryDate" onclick="handleSort('deliveryDate')">Delivery Date <span class="sort-icon">⇅</span></th>
@@ -859,7 +861,7 @@
         kpiL3.textContent = "To be dispatched";
         kpiL4.textContent = "Quality inspection / อื่นๆ";
 
-        searchInput.placeholder = "ค้นหา Repair Order, VIN, อะไหล่, หรือชื่อสาขา...";
+        searchInput.placeholder = "ค้นหา Repair Order, PWA, VIN, อะไหล่, หรือชื่อสาขา...";
         statusFilter.style.display = "inline-block";
         adminRespFilter.style.display = "inline-block";
 
@@ -883,6 +885,7 @@
         thead.innerHTML = `
           <tr>
             <th class="sortable" data-sort="ro" onclick="handleSort('ro')">Repair Order (เปิด Job) <span class="sort-icon">⇅</span></th>
+            <th class="sortable" data-sort="pwa" onclick="handleSort('pwa')">PWA Number <span class="sort-icon">⇅</span></th>
             <th class="sortable" data-sort="part" onclick="handleSort('part')">Part Number / Part Name <span class="sort-icon">⇅</span></th>
             <th class="sortable" data-sort="status" onclick="handleSort('status')">Status <span class="sort-icon">⇅</span></th>
             <th class="sortable" data-sort="store" onclick="handleSort('store')">Store Name <span class="sort-icon">⇅</span></th>
@@ -1012,6 +1015,7 @@
     function getSortValue(row, key) {
       switch (key) {
         case "ro": return String(getVal(row, "Working hour[Repair_Order]", "Repair_Order")).toLowerCase();
+        case "pwa": return String(getVal(row, "Working hour[mcs_name]", "mcs_name")).toLowerCase();
         case "part": return getPartsForRo(getVal(row, "Working hour[Repair_Order]", "Repair_Order")).join(" ").toLowerCase();
         case "status": return String(getVal(row, "Working hour[Repair_Status]", "Repair_Status")).toLowerCase();
         case "store": return String(getVal(row, "Working hour[Store_Name]", "Store_Name")).toLowerCase();
@@ -1259,6 +1263,7 @@
       const filtered = allRows.filter(row => {
         const roRaw = getVal(row, "Working hour[Repair_Order]", "Repair_Order");
         const ro = String(roRaw).toLowerCase();
+        const pwa = String(getVal(row, "Working hour[mcs_name]", "mcs_name")).toLowerCase();
         const vin = String(getVal(row, "Working hour[VIN_Code]", "VIN_Code")).toLowerCase();
         const store = String(getVal(row, "Working hour[Store_Name]", "Store_Name"));
         const status = String(getVal(row, "Working hour[Repair_Status]", "Repair_Status"));
@@ -1288,7 +1293,7 @@
         const partText = getPartsForRo(roRaw).join(" ").toLowerCase();
         const customerDesc = String(getVal(row, "Working hour[Customer_Description]", "Customer_Description")).toLowerCase();
         const supName = rev ? String(rev.supplierName || "").toLowerCase() : "";
-        if (q && !ro.includes(q) && !vin.includes(q) && !store.toLowerCase().includes(q) && !partText.includes(q) && !customerDesc.includes(q) && !supName.includes(q)) {
+        if (q && !ro.includes(q) && !pwa.includes(q) && !vin.includes(q) && !store.toLowerCase().includes(q) && !partText.includes(q) && !customerDesc.includes(q) && !supName.includes(q)) {
           return false;
         }
         return true;
@@ -1330,6 +1335,7 @@
         tbody.innerHTML = filtered.map(row => {
           const guid = getVal(row, "Working hour[GUID]", "GUID");
           const ro = getVal(row, "Working hour[Repair_Order]", "Repair_Order");
+          const pwaName = String(getVal(row, "Working hour[mcs_name]", "mcs_name") || "").trim();
           const vin = getVal(row, "Working hour[VIN_Code]", "VIN_Code");
           const deliveryDate = getVal(row, "New car delivery_New[Date of Delivery]", "Date of Delivery");
           const attachments = getVal(row, "Working hour[Attachment_Files]", "Attachment_Files");
@@ -1345,6 +1351,7 @@
           return `
             <tr>
               <td><span class="ro-plain">${escapeHtml(ro || "-")}</span></td>
+              <td>${pwaName ? `<span class="ro-plain">${escapeHtml(pwaName)}</span>` : `<span style="color:#9CA3AF;">-</span>`}</td>
               <td style="white-space:pre-line;">${formatPartCell(ro)}</td>
               <td style="font-family:monospace;">${escapeHtml(vin || "-")}</td>
               <td style="white-space:nowrap;">${formatDate(deliveryDate)}</td>
@@ -1362,6 +1369,8 @@
       tbody.innerHTML = filtered.map(row => {
         const guid = getVal(row, "Working hour[GUID]", "GUID");
         const ro = getVal(row, "Working hour[Repair_Order]", "Repair_Order");
+        const pwaName = String(getVal(row, "Working hour[mcs_name]", "mcs_name") || "").trim();
+        const pwaGuid = String(getVal(row, "Working hour[Preauth_GUID]", "Preauth_GUID") || "").trim();
         const status = getVal(row, "Working hour[Repair_Status]", "Repair_Status");
         const store = getVal(row, "Working hour[Store_Name]", "Store_Name");
         const vin = getVal(row, "Working hour[VIN_Code]", "VIN_Code");
@@ -1371,6 +1380,11 @@
         const noteText = getVal(row, "Working hour[Note_Text]", "Note_Text");
 
         const jobUrl = guid ? `${D365_JOB_BASE}${encodeURIComponent(guid)}` : "#";
+        const pwaCellHtml = pwaName
+          ? (pwaGuid
+              ? `<a class="ro-link" href="${D365_PREAUTH_BASE}${encodeURIComponent(pwaGuid)}" target="_blank">${escapeHtml(pwaName)} ↗</a>`
+              : `<span class="ro-plain">${escapeHtml(pwaName)}</span>`)
+          : `<span style="color:#9CA3AF;">-</span>`;
 
         const addNoteBtnHtml = (isAdmin() && guid)
           ? `<button type="button" class="btn-add-note" data-guid="${escapeHtml(guid)}" data-ro="${escapeHtml(ro)}" data-store="${escapeHtml(store)}" onclick="openNoteModalFromBtn(this)">Approve</button>`
@@ -1383,6 +1397,7 @@
         return `
           <tr>
             <td><a class="ro-link" href="${jobUrl}" target="_blank">${escapeHtml(ro || "-")} ↗</a></td>
+            <td>${pwaCellHtml}</td>
             <td style="white-space:pre-line;">${formatPartCell(ro)}</td>
             <td>${formatStatusBadge(status)}</td>
             <td>${escapeHtml(store || "-")}</td>
